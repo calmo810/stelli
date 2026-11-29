@@ -1,13 +1,12 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Sparkle } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import Reveal from '@/components/shared/Reveal';
 import { APPROVED_CREATORS_QUERY_KEY } from '@/lib/creatorBrowse';
 import { displayNameOf } from '@/lib/creatorProfile';
 import Hero from '@/components/forCreators/Hero';
 import Showcase from '@/components/forCreators/Showcase';
-import ShootStrip from '@/components/forCreators/ShootStrip';
+import ShootJar from '@/components/forCreators/ShootJar';
 import Features from '@/components/forCreators/Features';
 import Collective from '@/components/forCreators/Collective';
 import MoneySplit from '@/components/forCreators/MoneySplit';
@@ -38,13 +37,12 @@ export default function ForCreators() {
       <div className="fc-sheet">
         <Hero sample={sample} />
         <Showcase sample={sample} />
-        <ShootStrip />
+        <ShootJar creators={approved} loading={isLoading} />
         <section className="fc-statement">
           <Reveal className="fc-wrap">
             <p>
               Stelli is a curated collective of photographers and filmmakers.{' '}
               <span className="fc-quiet">One link holds your portfolio, your contracts and your pay, so clients book you like a pro, not a DM.</span>
-              <span className="fc-caret" aria-hidden="true"><Sparkle fill="currentColor" strokeWidth={0} /></span>
             </p>
           </Reveal>
         </section>
