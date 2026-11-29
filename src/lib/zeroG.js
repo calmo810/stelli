@@ -20,7 +20,7 @@ export function startZeroG(box, { onDrop } = {}) {
   let W = 0, H = 0, gravity = false, selected = null, raf = null, visible = true, last = 0;
   let pointer = null, drag = null;
 
-  const bodies = chips.map((el, i) => ({ el, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, ph: i * 1.7, rot: 0, suppressClick: false }));
+  const bodies = chips.map((el, i) => ({ el, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, w: 0, h: 0, ph: i * 1.7, rot: 0, suppressClick: false }));
 
   const measure = () => {
     const r = box.getBoundingClientRect();
@@ -72,6 +72,7 @@ export function startZeroG(box, { onDrop } = {}) {
 
   const step = (dt, t) => {
     const rest = gravity ? 0.3 : 0.88;
+    bodies.forEach((b) => { b.px = b.x; b.py = b.y; });
     bodies.forEach((b) => {
       if (pinned(b)) return;
       if (gravity) b.vy += GRAVITY * dt;
@@ -125,6 +126,19 @@ export function startZeroG(box, { onDrop } = {}) {
       }
       bodies.forEach((b) => { if (!pinned(b)) keepIn(b); });
     }
+    // Under gravity, speed is read back from where the solver left each chip, so a
+    // resting pile can't quietly build up speed and sink into itself.
+    if (gravity) {
+      bodies.forEach((b) => {
+        if (pinned(b)) return;
+        b.vx = (b.x - b.px) / dt;
+        b.vy = (b.y - b.py) / dt;
+      });
+    }
+    bodies.forEach((b) => {
+      const speed = Math.hypot(b.vx, b.vy);
+      if (speed > 2600) { b.vx *= 2600 / speed; b.vy *= 2600 / speed; }
+    });
 
     bodies.forEach((b) => {
       const hw = b.w / 2, hh = b.h / 2;
