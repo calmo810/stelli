@@ -5,7 +5,7 @@ import Reveal from '@/components/shared/Reveal';
 import { APPROVED_CREATORS_QUERY_KEY } from '@/lib/creatorBrowse';
 import { displayNameOf } from '@/lib/creatorProfile';
 import Hero from '@/components/forCreators/Hero';
-import Showcase from '@/components/forCreators/Showcase';
+import BeforeAfter from '@/components/forCreators/BeforeAfter';
 import ShootJar from '@/components/forCreators/ShootJar';
 import Features from '@/components/forCreators/Features';
 import Collective from '@/components/forCreators/Collective';
@@ -36,7 +36,7 @@ export default function ForCreators() {
     <div className="st-page st-ink fc">
       <div className="fc-sheet">
         <Hero sample={sample} />
-        <Showcase sample={sample} />
+        <BeforeAfter />
         <ShootJar creators={approved} loading={isLoading} />
         <section className="fc-statement">
           <Reveal className="fc-wrap">

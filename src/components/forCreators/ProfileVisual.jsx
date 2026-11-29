@@ -1,6 +1,5 @@
 import React from 'react';
 import { BadgeCheck, Calendar, Camera, Link as LinkIcon } from 'lucide-react';
-import { profileUrlPrefix } from '@/lib/creatorProfile';
 import SlugCycler from './SlugCycler';
 
 const MINIS = [
@@ -16,7 +15,7 @@ export default function ProfileVisual({ slugs }) {
       <div className="fc-urlbox">
         <div className="fc-urlbar">
           <LinkIcon />
-          <span className="fc-muted">{profileUrlPrefix()}</span>
+          <span className="fc-muted">getstelli.com/creators/</span>
           <SlugCycler slugs={['you', ...slugs]} />
           <span className="fc-bar" />
         </div>
