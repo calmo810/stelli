@@ -1,5 +1,4 @@
 import React from 'react';
-import { Sparkle } from 'lucide-react';
 import PillLink from './PillLink';
 import { APPLY_PATH } from './constants';
 
@@ -7,9 +6,7 @@ import { APPLY_PATH } from './constants';
 export default function ApplyCard() {
   return (
     <div className="fc-ccard fc-ccard--apply fc-ink">
-      <div className="fc-sparkles" aria-hidden="true">
-        {[0, 1, 2].map((i) => <Sparkle key={i} fill="currentColor" strokeWidth={0} />)}
-      </div>
+      <p className="fc-kicker">Open spot</p>
       <div>
         <h3>Your work <span className="fc-serif">here.</span></h3>
         <p>Shoot portraits, events, product or film? Send us your portfolio and we'll take a look.</p>
