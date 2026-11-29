@@ -32,8 +32,7 @@ export default function SlugCycler({ slugs }) {
     };
     timer = setTimeout(erase, 2200);
     return () => clearTimeout(timer);
-    // The slugs are compared by value, not by array identity.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // The slugs are compared by value (key), not by array identity.
   }, [key, reduce]);
 
   return <span>{text}</span>;
