@@ -11,7 +11,7 @@ export default function MoneySplit() {
       <div className="fc-wrap">
         <h2 id="fc-money-title" className="sr-only">Pricing and fees</h2>
         <div className="fc-split">
-          <Reveal>
+          <Reveal className="">
             <span className="fc-badge"><Wallet aria-hidden="true" />Your rates</span>
             <h3 className="fc-h2"><span>You set the price.</span><span className="fc-quiet">Quote each client privately.</span></h3>
             <p className="fc-body">
@@ -19,7 +19,7 @@ export default function MoneySplit() {
               extra hours or rush delivery are yours to define and price.
             </p>
           </Reveal>
-          <Reveal delay={0.08}>
+          <Reveal className="" delay={0.08}>
             <span className="fc-badge"><ShieldCheck aria-hidden="true" />Stelli's share</span>
             <h3 className="fc-h2"><span>{FEE_PERCENT} per booking.</span><span className="fc-quiet">Out of the payout, not your pocket.</span></h3>
             <p className="fc-body">

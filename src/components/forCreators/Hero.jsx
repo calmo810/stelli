@@ -17,7 +17,7 @@ export default function Hero({ sample }) {
     <section className="fc-hero" aria-labelledby="fc-hero-title">
       <StarField />
       <div className="fc-hero__inner">
-        <Reveal>
+        <Reveal className="">
           <button type="button" className="fc-announce" onClick={scrollToSteps}>
             <span className="fc-announce__tag">Now open</span>
             <span className="fc-announce__long">Applications for the Constellation Collective</span>
@@ -25,20 +25,20 @@ export default function Hero({ sample }) {
             <ArrowRight aria-hidden="true" />
           </button>
         </Reveal>
-        <Reveal delay={0.08}>
+        <Reveal className="" delay={0.08}>
           <div className="fc-lockup">
             <span className="fc-logo" aria-hidden="true" />
             <i aria-hidden="true" />
             <span>For photographers &amp; filmmakers</span>
           </div>
         </Reveal>
-        <Reveal delay={0.16}>
+        <Reveal className="" delay={0.16}>
           <h1 id="fc-hero-title" className="fc-display">
             <span>Your next paying gig is</span>
             <span><TypedPhrase text="one click away." /></span>
           </h1>
         </Reveal>
-        <Reveal delay={0.24}>
+        <Reveal className="" delay={0.24}>
           <p className="fc-lede">
             Stelli gives photographers and filmmakers a bio link that looks better than a DM, and books safer than
             one. Portfolio, booking, contract and payment, all behind one clean URL.

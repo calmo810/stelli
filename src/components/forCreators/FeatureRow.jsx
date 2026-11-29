@@ -4,11 +4,11 @@ import Reveal from '@/components/shared/Reveal';
 import PillLink from './PillLink';
 
 /** One reason to join: the words on the left, the proof on the right. */
-export default function FeatureRow({ kicker, dot, title, body, ticks = [], link, visual }) {
+export default function FeatureRow({ kicker, dot, title, body, ticks = [], link = null, visual }) {
   return (
     <article className="fc-row">
       <Reveal className="fc-row__text">
-        <p className="fc-kicker"><i style={{ '--k': dot }} />{kicker}</p>
+        <p className="fc-kicker"><i style={/** @type {React.CSSProperties} */ ({ '--k': dot })} />{kicker}</p>
         <h2 className="fc-h3">{title}</h2>
         <p className="fc-body">{body}</p>
         <ul className="fc-ticks">
@@ -18,7 +18,7 @@ export default function FeatureRow({ kicker, dot, title, body, ticks = [], link,
         </ul>
         {link && <PillLink to={link.to} tone="ghost">{link.label}</PillLink>}
       </Reveal>
-      <Reveal delay={0.1}>{visual}</Reveal>
+      <Reveal className="" delay={0.1}>{visual}</Reveal>
     </article>
   );
 }

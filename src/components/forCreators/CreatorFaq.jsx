@@ -16,7 +16,7 @@ export default function CreatorFaq() {
           <a href="mailto:getstelli@gmail.com" className="fc-link">getstelli@gmail.com</a>.
         </p>
       </Reveal>
-      <Reveal delay={0.08}>
+      <Reveal className="" delay={0.08}>
         {FAQ_ITEMS.map(({ q, a }) => (
           <details key={q} className="fc-qa">
             <summary>{q}<i aria-hidden="true"><Plus /></i></summary>

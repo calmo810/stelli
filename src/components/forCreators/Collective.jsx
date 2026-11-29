@@ -17,8 +17,8 @@ export default function Collective({ creators, loading }) {
   return (
     <section className="fc-collective" aria-labelledby="fc-col-title">
       <div className="fc-wrap fc-shead">
-        <Reveal><h2 id="fc-col-title" className="fc-h2"><span>A collective</span><span className="fc-quiet">people want into.</span></h2></Reveal>
-        <Reveal delay={0.08}>
+        <Reveal className=""><h2 id="fc-col-title" className="fc-h2"><span>A collective</span><span className="fc-quiet">people want into.</span></h2></Reveal>
+        <Reveal className="" delay={0.08}>
           <p className="fc-body">
             Creators join the Constellation Collective by application. The founders review every portfolio before a
             profile goes live, so being on Stelli means something to the people booking you.

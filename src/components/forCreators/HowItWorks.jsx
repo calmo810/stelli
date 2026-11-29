@@ -15,8 +15,8 @@ export default function HowItWorks() {
     <section id="fc-how" className="fc-how" aria-labelledby="fc-how-title">
       <div className="fc-wrap">
         <div className="fc-shead">
-          <Reveal><h2 id="fc-how-title" className="fc-h2"><span>From application</span><span className="fc-quiet">to first payout.</span></h2></Reveal>
-          <Reveal delay={0.08}><p className="fc-body">Four steps, and the paperwork handles itself. You'll connect a Stripe account to receive payouts.</p></Reveal>
+          <Reveal className=""><h2 id="fc-how-title" className="fc-h2"><span>From application</span><span className="fc-quiet">to first payout.</span></h2></Reveal>
+          <Reveal className="" delay={0.08}><p className="fc-body">Four steps, and the paperwork handles itself. You'll connect a Stripe account to receive payouts.</p></Reveal>
         </div>
         <ol className="fc-steps">
           {STEPS.map(({ icon: Icon, title, body }, i) => (

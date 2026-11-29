@@ -30,7 +30,7 @@ export default function FeeCalculator() {
           step={10}
           value={price}
           onChange={(e) => setPrice(Number(e.target.value))}
-          style={{ '--pct': `${pct}%` }}
+          style={/** @type {React.CSSProperties} */ ({ '--pct': `${pct}%` })}
         />
         <div className="fc-calc__scale"><span>{money(MIN)}</span><span>{money(MAX)}</span></div>
       </div>

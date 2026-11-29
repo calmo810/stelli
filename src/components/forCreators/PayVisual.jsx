@@ -25,7 +25,7 @@ export default function PayVisual() {
         </div>
         <div className="fc-status">
           {STEPS.map(([bold, rest], i) => (
-            <div key={bold} className="fc-step" style={{ '--i': i }}>
+            <div key={bold} className="fc-step" style={/** @type {React.CSSProperties} */ ({ '--i': i })}>
               <i><Check /></i>
               <span><b>{bold}</b>{rest && ` ${rest}`}</span>
             </div>
