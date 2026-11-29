@@ -56,7 +56,6 @@ export default function useDragScroll(trackRef, deps = []) {
       window.removeEventListener('resize', sync);
     };
     // deps re-run the sync when the rail's contents change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackRef, ...deps]);
 
   const scrollBy = (direction) => {
