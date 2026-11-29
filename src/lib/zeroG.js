@@ -10,13 +10,17 @@
 const GRAVITY = 2200;
 const REPEL_RADIUS = 130;
 
+/**
+ * @param {HTMLElement} box
+ * @param {{ onDrop?: () => void }} [options]
+ */
 export function startZeroG(box, { onDrop } = {}) {
   const chips = [...box.querySelectorAll('[data-body]')];
   const caption = box.querySelector('[data-caption]');
   let W = 0, H = 0, gravity = false, selected = null, raf = null, visible = true, last = 0;
   let pointer = null, drag = null;
 
-  const bodies = chips.map((el, i) => ({ el, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, ph: i * 1.7, rot: 0 }));
+  const bodies = chips.map((el, i) => ({ el, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, ph: i * 1.7, rot: 0, suppressClick: false }));
 
   const measure = () => {
     const r = box.getBoundingClientRect();
