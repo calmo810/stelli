@@ -267,14 +267,14 @@
 .fc-jar--static [data-body] { position: static; cursor: pointer; }
 .fc-jar--static .fc-jar__caption { position: static; margin: 20px auto 0; animation: none; }
 .fc-chip { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 22px 0 8px; border-radius: 999px; font-size: 15.5px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; will-change: transform; }
+.fc-chip > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; background: rgba(255,255,255,.6); }
+.fc-chip svg { width: 18px; height: 18px; }
 @media (max-width: 640px) {
   .fc-jar { height: 470px; border-radius: var(--r-lg); }
   .fc-chip { height: 44px; padding: 0 16px 0 6px; font-size: 14px; gap: 8px; }
   .fc-chip > span { width: 32px; height: 32px; }
   .fc-chip svg { width: 16px; height: 16px; }
 }
-.fc-chip > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px; background: rgba(255,255,255,.6); }
-.fc-chip svg { width: 18px; height: 18px; }
 .fc-t-lime { background: var(--tint-lime); color: var(--tint-lime-ink); }
 .fc-t-sky { background: var(--tint-sky); color: var(--tint-sky-ink); }
 .fc-t-blush { background: var(--tint-blush); color: var(--tint-blush-ink); }
@@ -391,10 +391,7 @@
 .fc-ccard__tags span { height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; font-weight: 600; }
 .fc-ccard--apply { display: flex; flex-direction: column; justify-content: space-between; padding: 28px; background: radial-gradient(70% 60% at 80% 10%, hsl(var(--neon-lime) / .22), transparent 70%), radial-gradient(60% 50% at 10% 90%, hsl(var(--neon-magenta) / .18), transparent 70%), linear-gradient(160deg, #16223f, var(--st-ink) 70%); }
 .fc-ccard--apply::after { display: none; }
-.fc-sparkles { display: flex; gap: 6px; color: var(--fc-lime); }
-.fc-sparkles svg { width: 22px; height: 22px; }
-.fc-sparkles svg:nth-child(2) { width: 14px; height: 14px; margin-top: 14px; color: var(--fc-cyan); }
-.fc-sparkles svg:nth-child(3) { width: 16px; height: 16px; color: var(--fc-magenta); }
+.fc-ccard--apply .fc-kicker { color: var(--fc-lime); }
 .fc-ccard--apply h3 { font-size: clamp(30px, 3vw, 40px); line-height: 1; letter-spacing: -0.045em; font-weight: 700; }
 .fc-ccard--apply p { margin-top: 12px; font-size: 14.5px; color: rgba(255,255,255,.7); max-width: 24em; }
 .fc-ccard--apply .fc-pill { margin-top: 22px; align-self: flex-start; }
