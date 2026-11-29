@@ -3,7 +3,7 @@ import { ArrowRight, Check } from 'lucide-react';
 import Reveal from '@/components/shared/Reveal';
 import { profilePath } from '@/lib/creatorProfile';
 import StarField from './StarField';
-import TypedPhrase from './TypedPhrase';
+import WordRise from './WordRise';
 import PillLink from './PillLink';
 import { APPLY_PATH } from './constants';
 
@@ -35,7 +35,7 @@ export default function Hero({ sample }) {
         <Reveal className="" delay={0.16}>
           <h1 id="fc-hero-title" className="fc-display">
             <span>Your next paying gig is</span>
-            <span><TypedPhrase text="one click away." /></span>
+            <span><WordRise text="one click away." /></span>
           </h1>
         </Reveal>
         <Reveal className="" delay={0.24}>
