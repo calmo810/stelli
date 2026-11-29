@@ -15,8 +15,8 @@ const REPEL_RADIUS = 130;
  * @param {{ onDrop?: () => void }} [options]
  */
 export function startZeroG(box, { onDrop } = {}) {
-  const chips = [...box.querySelectorAll('[data-body]')];
-  const caption = box.querySelector('[data-caption]');
+  const chips = /** @type {HTMLElement[]} */ (Array.from(box.querySelectorAll('[data-body]')));
+  const caption = /** @type {HTMLElement | null} */ (box.querySelector('[data-caption]'));
   let W = 0, H = 0, gravity = false, selected = null, raf = null, visible = true, last = 0;
   let pointer = null, drag = null;
 
