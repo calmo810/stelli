@@ -98,7 +98,13 @@ export function startZeroG(box, { onDrop } = {}) {
       b.y += b.vy * dt;
     });
 
-    for (let pass = 0; pass < 4; pass++) {
+    // A pile under gravity needs more passes to settle without chips sinking into each other.
+    const passes = gravity ? 12 : 4;
+    const keepIn = (b) => {
+      b.x = Math.min(W - b.w / 2, Math.max(b.w / 2, b.x));
+      b.y = Math.min(H - b.h / 2, Math.max(b.h / 2, b.y));
+    };
+    for (let pass = 0; pass < passes; pass++) {
       for (let i = 0; i < bodies.length; i++) {
         for (let j = i + 1; j < bodies.length; j++) {
           const a = bodies[i], b = bodies[j];
@@ -117,6 +123,7 @@ export function startZeroG(box, { onDrop } = {}) {
           }
         }
       }
+      bodies.forEach((b) => { if (!pinned(b)) keepIn(b); });
     }
 
     bodies.forEach((b) => {
