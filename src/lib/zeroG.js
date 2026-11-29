@@ -223,8 +223,10 @@ export function startZeroG(box, { onDrop } = {}) {
 
   return {
     setGravity(on) {
+      const was = gravity;
       gravity = on;
-      if (!on) bodies.forEach((b) => { if (!pinned(b)) { b.vy = -380 - Math.random() * 360; b.vx += (Math.random() - 0.5) * 260; } });
+      // Switching gravity off kicks everything back up into the air.
+      if (!on && was) bodies.forEach((b) => { if (!pinned(b)) { b.vy = -380 - Math.random() * 360; b.vx += (Math.random() - 0.5) * 260; } });
       run();
     },
     select(index) {
