@@ -1,7 +1,6 @@
 /**
  * The For Creators star field: a breathing ring of short strokes that follows
- * the pointer on a soft spring, with Stelli sparkles riding the ring. Plain
- * canvas, no library. Pauses off screen; draws one still frame for reduced motion.
+ * the pointer on a soft spring. Plain canvas, no library. Pauses off screen; draws one still frame for reduced motion.
  */
 const PALETTES = {
   light: { colors: ['hsl(75 85% 38%)', 'hsl(315 85% 55%)', 'hsl(225 100% 48%)'], speck: 'rgba(10,18,38,0.16)', alpha: 0.8 },
@@ -32,16 +31,6 @@ export function startConstellation(canvas, { theme = 'light', reduce = false } =
     }
     if (!pos) pos = { x: w * 0.5, y: h * 0.45 };
     if (reduce) draw(4000);
-  };
-
-  const sparkle = (x, y, size) => {
-    ctx.beginPath();
-    ctx.moveTo(x, y - size);
-    ctx.quadraticCurveTo(x, y, x + size, y);
-    ctx.quadraticCurveTo(x, y, x, y + size);
-    ctx.quadraticCurveTo(x, y, x - size, y);
-    ctx.quadraticCurveTo(x, y, x, y - size);
-    ctx.fill();
   };
 
   function draw(t) {
@@ -86,14 +75,6 @@ export function startConstellation(canvas, { theme = 'light', reduce = false } =
       ctx.strokeStyle = pal.colors[Math.floor(i / 5)];
       ctx.stroke(path);
     });
-    const n = dark ? 7 : 6;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + t * 0.00012 * (i % 2 ? 1 : -1);
-      const rr = R * (0.92 + 0.16 * Math.sin(i * 2.1 + t * 0.0007));
-      ctx.globalAlpha = 0.35 + 0.65 * Math.sin(t * 0.0018 + i * 1.7) ** 2;
-      ctx.fillStyle = pal.colors[i % 2 ? 1 : 0];
-      sparkle(pos.x + Math.cos(a) * rr, pos.y + Math.sin(a) * rr, (dark ? 5 : 4.2) + (i % 3) * 1.6);
-    }
     ctx.globalAlpha = 1;
   }
 
