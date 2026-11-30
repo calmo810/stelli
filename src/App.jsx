@@ -36,6 +36,8 @@ const RequestSent = lazy(() => import('./pages/RequestSent'));
 const Creators = lazy(() => import('./pages/Creators'));
 const CreatorProfile = lazy(() => import('./pages/CreatorProfile'));
 const Faq = lazy(() => import('./pages/Faq'));
+const About = lazy(() => import('./pages/About'));
+const Contact = lazy(() => import('./pages/Contact'));
 const Pricing = lazy(() => import('./pages/Pricing'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const Portal = lazy(() => import('./pages/Portal'));
@@ -102,6 +104,8 @@ const AuthenticatedApp = () => {
         <Route path="/creators" element={<Creators />} />
         <Route path="/creators/:id" element={<CreatorProfile />} />
         <Route path="/faq" element={<Faq />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/pricing" element={<Pricing />} />
         <Route path="/portal" element={<Portal />} />
         <Route path="/book/:lensmanId" element={<BookingFlow />} />

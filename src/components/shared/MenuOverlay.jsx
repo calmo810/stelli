@@ -19,6 +19,8 @@ const EVERYONE = [
   { label: 'Pricing', to: '/pricing' },
   { label: 'For creators', to: '/for-creators' },
   { label: 'FAQ', to: '/faq' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
 ];
 
 /** The main doors on one screen, in big type. */

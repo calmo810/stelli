@@ -33,6 +33,13 @@ const COLUMNS = [
       { to: '/terms', text: 'Terms & Conditions' },
     ],
   },
+  {
+    title: 'Stelli',
+    links: [
+      { to: '/about', text: 'About' },
+      { to: '/contact', text: 'Contact' },
+    ],
+  },
 ];
 
 const LINK = 'inline-flex min-h-[36px] items-center text-[14px] text-fg-2 transition-colors hover:text-fg';
@@ -63,7 +70,7 @@ export default function Footer() {
               </Btn>
             </div>
 
-            <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3 lg:gap-x-16">
+            <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4 lg:gap-x-12">
               {COLUMNS.map((column) => (
                 <div key={column.title}>
                   <p className="st-kicker mb-2">{column.title}</p>
