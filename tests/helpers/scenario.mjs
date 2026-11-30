@@ -28,7 +28,7 @@ export async function scenario({ payoutsEnabled = true, eventDate = '2027-06-12'
   globalThis.__secrets = {
     STRIPE_SECRET_KEY: 'sk_live_fake',
     STRIPE_TEST_SECRET_KEY: 'sk_test_fake',
-    STRIPE_LIVE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+    STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
     BASE44_APP_ID: 'app_test',
   };
   const stripe = installFakeStripe({ livemode: true });

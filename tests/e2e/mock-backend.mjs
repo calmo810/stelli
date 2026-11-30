@@ -31,7 +31,7 @@ export const FILES_ORIGIN = 'https://files.stelli.test';
 globalThis.__secrets = {
   STRIPE_SECRET_KEY: 'sk_live_fake',
   STRIPE_TEST_SECRET_KEY: 'sk_test_fake',
-  STRIPE_LIVE_WEBHOOK_SECRET: 'whsec_mock',
+  STRIPE_WEBHOOK_SECRET: 'whsec_mock',
   STRIPE_MODE: 'test',
   BASE44_APP_ID: 'app_mock',
 };
