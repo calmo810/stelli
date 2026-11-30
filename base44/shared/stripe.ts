@@ -31,14 +31,6 @@ export function sameStripeMode(livemode) {
   return Boolean(livemode) === (stripeMode() === 'live');
 }
 
-export function webhookSecret() {
-  return (
-    secrets.get('STRIPE_LIVE_WEBHOOK_SECRET') ||
-    secrets.get('STRIPE_WEBHOOK_SECRET') ||
-    secrets.get('STRIPE_TEST_WEBHOOK_SECRET')
-  );
-}
-
 /**
  * Dollar-in, dollar-out helpers kept for the older call sites. The real
  * arithmetic lives in money.ts and is done in whole cents.
