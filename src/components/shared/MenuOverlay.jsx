@@ -24,6 +24,7 @@ const FOUNDER = [{ label: 'Founder dashboard', to: '/admin' }];
 
 const EVERYONE = [
   { label: 'Browse creators', to: '/creators' },
+  { label: 'Pricing', to: '/pricing' },
   { label: 'For creators', to: '/for-creators' },
   { label: 'FAQ', to: '/faq' },
   { label: 'Terms & Conditions', to: '/terms' },
