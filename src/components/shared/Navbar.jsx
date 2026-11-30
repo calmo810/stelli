@@ -9,6 +9,7 @@ import useCurrentUser from '@/hooks/useCurrentUser';
 
 const LINKS = [
   { to: '/creators', label: 'Browse creators' },
+  { to: '/pricing', label: 'Pricing' },
   { to: '/for-creators', label: 'For creators' },
   { to: '/faq', label: 'FAQ' },
 ];
