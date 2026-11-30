@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
-import { Menu } from 'lucide-react';
+import { CircleUser, LayoutDashboard, Menu } from 'lucide-react';
 import MenuOverlay from './MenuOverlay';
 import StelliWordmark from './StelliWordmark';
 import { Btn, IconBtn } from '@/components/system';
@@ -90,6 +90,15 @@ export default function Navbar({ inFlow = false }) {
           <div className="flex items-center gap-2">
             {user ? (
               <>
+                {/* Founders only: the admin page has no other way in. */}
+                {user.role === 'admin' && (
+                  <IconBtn to="/admin" label="Founder dashboard" title="Founder dashboard">
+                    <LayoutDashboard />
+                  </IconBtn>
+                )}
+                <IconBtn to="/account-settings" label="Account" title="Account">
+                  <CircleUser />
+                </IconBtn>
                 <Btn to="/messages" variant="ghost" size="sm" className="hidden md:inline-flex">
                   Messages
                 </Btn>
