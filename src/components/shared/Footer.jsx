@@ -10,6 +10,7 @@ const COLUMNS = [
     title: 'Book',
     links: [
       { to: '/creators', text: 'Browse creators' },
+      { to: '/pricing', text: 'Pricing' },
       { to: '/register?role=client', text: 'Sign up' },
       { to: '/faq', text: 'FAQ' },
     ],
