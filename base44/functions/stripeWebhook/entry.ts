@@ -21,10 +21,10 @@ const SIGNATURE_TOLERANCE_SECONDS = 300;
  * accounts": account.updated when a creator finishes payout setup), each once
  * in live mode and once in test mode. An event is accepted when it verifies
  * against any of them; whether it belongs to the mode in use is checked after.
- * A name with no stored value is skipped, so unused names cost nothing.
+ * A name with no stored value is skipped. One name per endpoint, so the
+ * secret store and this list stay easy to match up.
  */
 const WEBHOOK_SECRET_NAMES = [
-  'STRIPE_LIVE_WEBHOOK_SECRET',
   'STRIPE_WEBHOOK_SECRET',
   'STRIPE_TEST_WEBHOOK_SECRET',
   'STRIPE_CONNECT_WEBHOOK_SECRET',
