@@ -4,6 +4,7 @@ import { Instagram } from 'lucide-react';
 import StelliWordmark from './StelliWordmark';
 import IchigoPopup from './IchigoPopup';
 import { Btn } from '@/components/system';
+import useCurrentUser from '@/hooks/useCurrentUser';
 
 const COLUMNS = [
   {
@@ -27,6 +28,8 @@ const COLUMNS = [
     links: [
       { to: '/portal', text: 'Your portal' },
       { to: '/messages', text: 'Messages' },
+      { to: '/account-settings', text: 'Account settings' },
+      { to: '/admin', text: 'Founder dashboard', founderOnly: true },
       { to: '/terms', text: 'Terms & Conditions' },
     ],
   },
@@ -36,6 +39,9 @@ const LINK = 'inline-flex min-h-[36px] items-center text-[14px] text-fg-2 transi
 
 /** The footer: one ink card with the wordmark, three short columns and the small print. */
 export default function Footer() {
+  const { user } = useCurrentUser();
+  const isFounder = user?.role === 'admin';
+
   return (
     <footer className="st-ink relative bg-ink px-3 pb-4 pt-2 sm:px-5 md:pb-8 lg:px-8">
       <div className="st-card st-card--ink st-card--lg relative mx-auto max-w-[1400px] overflow-hidden">
@@ -62,7 +68,7 @@ export default function Footer() {
                 <div key={column.title}>
                   <p className="st-kicker mb-2">{column.title}</p>
                   <ul>
-                    {column.links.map((link) => (
+                    {column.links.filter((link) => !link.founderOnly || isFounder).map((link) => (
                       <li key={link.text}>
                         <Link to={link.to} className={LINK}>
                           {link.text}
