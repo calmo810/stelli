@@ -7,30 +7,21 @@ import useCurrentUser from '@/hooks/useCurrentUser';
 import { LOGO_URL } from '@/components/shared/StelliWordmark';
 import { IconBtn } from '@/components/system';
 
-const SIGNED_OUT = [
-  { label: 'Sign up as a client', to: '/register?role=client' },
-  { label: 'Sign up as a creator', to: '/register?role=creator' },
-  { label: 'Log in', to: '/login' },
-];
+// The menu stays short: one way in, then the main pages. Messages, Account,
+// the founder dashboard and the terms live in the top bar, the bottom tab bar
+// and the footer instead. The login page links on to sign-up.
+const SIGNED_OUT = [{ label: 'Sign in', to: '/login' }];
 
-const SIGNED_IN = [
-  { label: 'Your portal', to: '/portal' },
-  { label: 'Messages', to: '/messages' },
-  { label: 'Account', to: '/account-settings' },
-];
-
-// Founders only: the admin page had no way in except typing its address.
-const FOUNDER = [{ label: 'Founder dashboard', to: '/admin' }];
+const SIGNED_IN = [{ label: 'Your portal', to: '/portal' }];
 
 const EVERYONE = [
   { label: 'Browse creators', to: '/creators' },
   { label: 'Pricing', to: '/pricing' },
   { label: 'For creators', to: '/for-creators' },
   { label: 'FAQ', to: '/faq' },
-  { label: 'Terms & Conditions', to: '/terms' },
 ];
 
-/** The whole site on one screen: every door, in big type. */
+/** The main doors on one screen, in big type. */
 export default function MenuOverlay({ onClose }) {
   const { logout } = useAuth();
   // Read from the shared account, so the menu is right the moment someone
@@ -81,11 +72,7 @@ export default function MenuOverlay({ onClose }) {
     logout('/');
   };
 
-  const links = [
-    ...(user ? SIGNED_IN : SIGNED_OUT),
-    ...(user?.role === 'admin' ? FOUNDER : []),
-    ...EVERYONE,
-  ];
+  const links = [...(user ? SIGNED_IN : SIGNED_OUT), ...EVERYONE];
   const enter = (i) =>
     reduced
       ? {}
