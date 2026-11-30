@@ -8,7 +8,7 @@
 export const FAQ_THREAD = [
   {
     q: 'How much does it cost?',
-    a: 'Every creator sends you a private quote after you request. No price tags on the site.',
+    a: 'Every creator sets their own rates and sends you a private quote after you request. The Pricing page shows what shoots usually cost.',
     keys: ['cost', 'price', 'pricing', 'how much', 'expensive', 'cheap', 'rate', 'quote', 'charge', 'fee', 'budget', '$'],
   },
   {
