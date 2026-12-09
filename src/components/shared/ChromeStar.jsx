@@ -14,7 +14,7 @@ export default function ChromeStar({
   size = 32,
   delay = 0,
   className = '',
-  style,
+  style = undefined,
 }) {
   const src = CHROME_STARS[variant] || CHROME_STARS.medium;
   return (

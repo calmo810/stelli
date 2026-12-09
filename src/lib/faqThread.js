@@ -2,6 +2,7 @@
  * The FAQ, as the thread on the FAQ page answers it. Answers follow the Stelli
  * Terms — keep them in sync if the policy changes.
  *
+ * `link` (optional) is a page the answer points to.
  * `keys` are the words that route a typed question to this answer, so people
  * can ask in their own words instead of only tapping a suggestion.
  */
@@ -9,6 +10,7 @@ export const FAQ_THREAD = [
   {
     q: 'How much does it cost?',
     a: 'Every creator sets their own rates and sends you a private quote after you request. The Pricing page shows what shoots usually cost.',
+    link: { label: 'See pricing', path: '/pricing' },
     keys: ['cost', 'price', 'pricing', 'how much', 'expensive', 'cheap', 'rate', 'quote', 'charge', 'fee', 'budget', '$'],
   },
   {
@@ -29,6 +31,7 @@ export const FAQ_THREAD = [
   {
     q: 'Who are the creators?',
     a: 'Vetted photographers and filmmakers. We approve every profile before it goes live.',
+    link: { label: 'Browse creators', path: '/creators' },
     keys: ['who', 'creator', 'photographer', 'videographer', 'filmmaker', 'vetted', 'legit', 'safe', 'trust', 'students'],
   },
   {
