@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { format } from 'date-fns';
-import { ExternalLink, Wallet } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { ExternalLink, Loader2, Wallet } from 'lucide-react';
 import PayoutsCard from '@/components/dashboard/PayoutsCard';
 import NextPast from '@/components/creator/workspace/NextPast';
 import WorkspaceEmpty from '@/components/creator/workspace/WorkspaceEmpty';
 import WorkTabs from '@/components/creator/workspace/WorkTabs';
 import { money } from '@/lib/format';
+import { openStripeDashboard } from '@/lib/stripeDashboard';
 
 const LABELS = {
   released: 'Paid out',
@@ -47,15 +47,17 @@ export default function CreatorEarnings() {
     .filter((b) => isPaidOut(b) || ['refunded', 'partially_refunded'].includes(b.payment_status))
     .sort(byDateDesc);
 
+  const [stripeBusy, setStripeBusy] = useState(false);
+  const [stripeError, setStripeError] = useState('');
   const openStripe = async () => {
+    setStripeBusy(true);
+    setStripeError('');
     try {
-      const response = await base44.functions.invoke('startPayoutSetup', {
-        origin: window.location.origin,
-        action: 'dashboard',
-      });
-      if (response.data?.url) window.open(response.data.url, '_blank', 'noopener');
+      await openStripeDashboard();
     } catch (error) {
-      console.error('Stripe dashboard link failed:', error.message);
+      setStripeError(error.message);
+    } finally {
+      setStripeBusy(false);
     }
   };
 
@@ -183,9 +185,30 @@ export default function CreatorEarnings() {
       </div>
 
       {myProfile.payouts_enabled && (
-        <button type="button" onClick={openStripe} className="wk-btn wk-btn--ghost mt-5 w-full">
-          Stripe dashboard <ExternalLink className="h-3.5 w-3.5" />
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={openStripe}
+            disabled={stripeBusy}
+            aria-busy={stripeBusy}
+            className="wk-btn wk-btn--ghost mt-5 w-full"
+          >
+            {stripeBusy ? (
+              <>
+                Opening Stripe <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              </>
+            ) : (
+              <>
+                Stripe dashboard <ExternalLink className="h-3.5 w-3.5" />
+              </>
+            )}
+          </button>
+          {stripeError && (
+            <p role="alert" className="mt-2 text-center text-[13px] font-semibold text-[var(--danger)]">
+              {stripeError}
+            </p>
+          )}
+        </>
       )}
     </div>
   );
