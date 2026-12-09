@@ -498,14 +498,74 @@
   to { transform: scale(1.14) translate3d(-1.2%, -1.5%, 0); }
 }
 
-@keyframes stelliStarDrift {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(16px, -26px, 0); }
+/* Chrome stars: a slow float, a slight 3D tilt, and a band of light that
+   sweeps across the metal, clipped to the star's own shape. */
+.chrome-star {
+  display: block;
+  width: var(--star-size, 32px);
+  height: var(--star-size, 32px);
+  perspective: 400px;
+  animation: chromeStarFloat 9s ease-in-out var(--star-delay, 0s) infinite alternate;
+  will-change: transform;
 }
 
-@keyframes stelliStarTwinkle {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+.chrome-star__body {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: chromeStarTilt 7s ease-in-out var(--star-delay, 0s) infinite;
+}
+
+.chrome-star__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  filter: drop-shadow(0 0 6px rgba(190, 240, 255, 0.28)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  animation: chromeStarPulse 7s ease-in-out var(--star-delay, 0s) infinite;
+}
+
+.chrome-star__glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.95) 50%, rgba(200, 245, 255, 0.5) 54%, transparent 64%);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  animation: chromeStarGlint 6s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--star-delay, 0s) + 1.5s) infinite;
+}
+
+@keyframes chromeStarFloat {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(6px, -12px, 0); }
+}
+
+@keyframes chromeStarTilt {
+  0%, 100% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  25% { transform: rotateX(10deg) rotateY(-14deg) rotateZ(-3deg); }
+  50% { transform: rotateX(-4deg) rotateY(12deg) rotateZ(2deg); }
+  75% { transform: rotateX(-10deg) rotateY(-6deg) rotateZ(-1deg); }
+}
+
+@keyframes chromeStarPulse {
+  0%, 100% { filter: drop-shadow(0 0 5px rgba(190, 240, 255, 0.22)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
+  50% { filter: drop-shadow(0 0 12px rgba(190, 240, 255, 0.5)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)); }
+}
+
+@keyframes chromeStarGlint {
+  0% { background-position: 120% 0; }
+  30%, 100% { background-position: -20% 0; }
 }
 
 /* A bright band sweeping across a word, for the two doors. */
@@ -527,6 +587,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .stelli-img { filter: none; transform: none; }
+  .chrome-star, .chrome-star__body, .chrome-star__img, .chrome-star__glint { animation: none; }
   .ken-burns { animation: none; }
   .stelli-shimmer {
     background: none;
