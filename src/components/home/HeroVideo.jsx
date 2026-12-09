@@ -43,6 +43,7 @@ const ORBIT_HOLD_MS = 2900;
 
 const EMPTY_TYPER = { index: 0, text: '', deleting: false, started: false };
 
+/** @type {React.CSSProperties} */
 const HIGHLIGHT = {
   display: 'inline',
   background: 'hsl(var(--neon-lime))',
