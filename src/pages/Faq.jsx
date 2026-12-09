@@ -1,38 +1,61 @@
 import React from 'react';
-import FaqThread from '@/components/faq/FaqThread';
+import { Mail } from 'lucide-react';
+import Reveal from '@/components/shared/Reveal';
+import FaqList from '@/components/faq/FaqList';
+import AskStelli from '@/components/faq/AskStelli';
+import { FAQ_EMAIL } from '@/lib/faqThread';
+import '@/styles/forCreators.css';
+import '@/styles/faq.css';
 
+/**
+ * The FAQ: the short answers as an open list, with Stelli's AI beside them for
+ * anything the list doesn't cover. Built on the For Creators sheet (.fc), like
+ * the Pricing page.
+ */
 export default function Faq() {
   return (
-    <section
-      aria-labelledby="askTitle"
-      className="st-page st-ink overflow-x-clip px-4 pb-20 pt-4 md:px-10 md:pb-28 md:pt-6"
-    >
-      <div className="text-center">
-        <h1
-          id="askTitle"
-          className="st-display !text-[clamp(34px,5vw,66px)]"
-        >
-          Questions?{' '}
-          <span className="mt-[.14em] inline-block -rotate-[1.5deg]">
-            <span className="st-serif inline rounded-xl bg-neon-lime px-[.22em] pb-[.06em] pt-[.02em] text-ink">
-              Ask away.
-            </span>
-          </span>
-        </h1>
-        <p className="st-lede mx-auto mt-4">Tap a question or type your own. Stelli texts you back.</p>
+    <div className="st-page st-ink fc">
+      <div className="fc-sheet">
+        <header className="fc-wrap fq-hero">
+          <Reveal className="">
+            <p className="fc-kicker">FAQ</p>
+          </Reveal>
+          <Reveal className="" delay={0.06}>
+            <h1 id="fq-title" className="fc-display fq-title">
+              Questions? <mark className="fq-sticker fc-serif">Ask away.</mark>
+            </h1>
+          </Reveal>
+          <Reveal className="" delay={0.12}>
+            <p className="fc-lede fq-lede">
+              The short answers are right here. For anything else, ask Stelli and get an answer in seconds.
+            </p>
+          </Reveal>
+        </header>
+
+        <section className="fc-wrap fq-grid" aria-labelledby="fq-title">
+          <Reveal className="fq-grid__list" delay={0.1}>
+            <FaqList />
+          </Reveal>
+          <Reveal className="fq-grid__chat" delay={0.18}>
+            <AskStelli />
+          </Reveal>
+        </section>
+
+        <footer className="fc-wrap fq-foot">
+          <div className="fq-foot__card">
+            <div>
+              <p className="fq-foot__title">Still have a question?</p>
+              <p className="fq-foot__body">A real person on the Stelli team reads every email.</p>
+            </div>
+            <a href={`mailto:${FAQ_EMAIL}`} className="fc-pill fc-pill--ink fc-pill--arrow fq-foot__cta">
+              {FAQ_EMAIL}
+              <span className="fc-pill__ico" aria-hidden="true">
+                <Mail />
+              </span>
+            </a>
+          </div>
+        </footer>
       </div>
-
-      <FaqThread />
-
-      <p className="mt-2 text-center text-[14px] text-fg-3">
-        Something else?{' '}
-        <a
-          href="mailto:getstelli@gmail.com"
-          className="st-link"
-        >
-          Email getstelli@gmail.com
-        </a>
-      </p>
-    </section>
+    </div>
   );
 }
