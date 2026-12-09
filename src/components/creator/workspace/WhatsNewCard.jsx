@@ -17,12 +17,12 @@ const readPref = () => {
 /** The plain list: what changed, one line each. */
 function PlainList({ items }) {
   return (
-    <ul className="mt-1 divide-y divide-[rgba(10,18,38,0.12)]">
+    <ul className="ct-news__list">
       {items.map((item) => (
         <li key={item.key}>
-          <Link to={item.to} className="flex items-center gap-2 py-2 text-[14px] font-semibold wk-ink">
+          <Link to={item.to} className="ct-news__row">
             <span className="min-w-0 flex-1">{item.label}</span>
-            <span aria-hidden className="wk-mute">→</span>
+            <span aria-hidden>→</span>
           </Link>
         </li>
       ))}
@@ -31,7 +31,7 @@ function PlainList({ items }) {
 }
 
 /**
- * The small note at the top of Today. The AI summary is optional: switched off,
+ * The small note at the end of Today. The AI summary is optional: switched off,
  * the card shows the same things as a plain list.
  */
 export default function WhatsNewCard({ items = [], facts = [] }) {
@@ -61,11 +61,11 @@ export default function WhatsNewCard({ items = [], facts = [] }) {
   if (!items.length) return null;
 
   return (
-    <section className="wk-card wk-card--lime wk-card--pad">
+    <section className="ct-card ct-news__card">
       <div className="flex items-center justify-between gap-3">
-        <p className="wk-label">
-          <Sparkles className="h-3 w-3" strokeWidth={2.4} /> What&apos;s new
-        </p>
+        <h2 className="ct-news__title">
+          <Sparkles className="h-3.5 w-3.5" strokeWidth={2.4} /> What&apos;s new
+        </h2>
         <button
           type="button"
           role="switch"
@@ -87,7 +87,7 @@ export default function WhatsNewCard({ items = [], facts = [] }) {
           <span className="wk-fill block h-3.5 w-[62%] animate-pulse rounded-full" />
         </div>
       ) : aiOn && summary ? (
-        <p className="wk-summary mt-2.5">{summary}</p>
+        <p className="ct-news__summary">{summary}</p>
       ) : (
         <PlainList items={items} />
       )}

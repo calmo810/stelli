@@ -6,6 +6,8 @@ import { CalendarDays, ChevronLeft, ChevronRight, Download, Loader2 } from 'luci
 import { base44 } from '@/api/base44Client';
 import { todayKey } from '@/hooks/useCreatorPortal';
 import { downloadCreatorCalendar } from '@/lib/creatorCalendarExport';
+import WorkTabs from '@/components/creator/workspace/WorkTabs';
+import useIsDesktop from '@/hooks/useIsDesktop';
 
 const WINDOW_DAYS = 7;
 const INK = '#0a1226';
@@ -19,6 +21,7 @@ function keyOf(date) {
 /** A focused seven-day view: easy to scan, with calm week-to-week navigation. */
 export default function CreatorCalendar() {
   const { confirmed, newRequests, myProfile, refetchProfile } = useOutletContext();
+  const desktop = useIsDesktop();
   const [selected, setSelected] = useState(() => new Date());
   const [visibleStart, setVisibleStart] = useState(() => new Date());
   const [saving, setSaving] = useState(false);
@@ -80,34 +83,53 @@ export default function CreatorCalendar() {
     }
   };
 
+  const exportCard = (
+    <section className="calendar-export" aria-label="Calendar export">
+      <span className="calendar-export__icon">
+        <CalendarDays className="h-4 w-4" strokeWidth={2.2} />
+      </span>
+      <div className="calendar-export__copy">
+        <p className="calendar-export__eyebrow">Calendar export</p>
+        <p className="calendar-export__title">Confirmed shoots</p>
+        <p className="calendar-export__detail">Apple Calendar · Google Calendar</p>
+      </div>
+      <button
+        type="button"
+        onClick={() => downloadCreatorCalendar(confirmed)}
+        disabled={!canExport}
+        className="calendar-export__button"
+      >
+        <Download className="h-3.5 w-3.5" strokeWidth={2.5} />
+        Export .ics
+      </button>
+    </section>
+  );
+
   return (
     <div className="arch-tab arch-tab--calendar">
-      <div className="calendar-head">
-        <div className="arch-tab__heading">
-          <h1 className="wk-h1">Schedule</h1>
-          <p className="wk-lede">Your next seven days, with each shoot and request in one clear view.</p>
-        </div>
-
-        <section className="calendar-export" aria-label="Calendar export">
-          <span className="calendar-export__icon">
-            <CalendarDays className="h-4 w-4" strokeWidth={2.2} />
-          </span>
-          <div className="calendar-export__copy">
-            <p className="calendar-export__eyebrow">Calendar export</p>
-            <p className="calendar-export__title">Confirmed shoots</p>
-            <p className="calendar-export__detail">Apple Calendar · Google Calendar</p>
+      {desktop ? (
+        <>
+          <div className="arch-tab__topline">
+            <div className="arch-tab__heading">
+              <h1 className="wk-h1">Calendar</h1>
+              <p className="wk-lede">Your next seven days, with each shoot and request in one clear view.</p>
+            </div>
+            <nav className="arch-tab__nav" aria-label="Work sections">
+              <WorkTabs requests={newRequests.length} />
+            </nav>
           </div>
-          <button
-            type="button"
-            onClick={() => downloadCreatorCalendar(confirmed)}
-            disabled={!canExport}
-            className="calendar-export__button"
-          >
-            <Download className="h-3.5 w-3.5" strokeWidth={2.5} />
-            Export .ics
-          </button>
-        </section>
-      </div>
+          {exportCard}
+        </>
+      ) : (
+        <div className="calendar-head">
+          <div className="arch-tab__heading">
+            <h1 className="wk-h1">Schedule</h1>
+            <p className="wk-lede">Your next seven days, with each shoot and request in one clear view.</p>
+          </div>
+
+          {exportCard}
+        </div>
+      )}
 
       <section className="calendar-rail" aria-label="Week selector">
         <div className="calendar-rail__top">
