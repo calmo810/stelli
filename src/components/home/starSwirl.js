@@ -504,7 +504,8 @@ export function runStarSwirl({ layer, stars, target }) {
     const dy = p.y - quad.cy;
     const ly = -dx * Math.sin(f.ring.tilt) + dy * Math.cos(f.ring.tilt);
     const depth = clamp(ly / f.ry, -1, 1);
-    const scale = 1 + 0.6 * env + 0.25 * depth * env;
+    const grow = layer.clientWidth < 640 ? 0.25 : 0.6;
+    const scale = 1 + grow * env + 0.25 * depth * env;
     let vx = 0;
     let vy = 0;
     if (f.last) {
