@@ -21,7 +21,15 @@ export default function TierCards({ tiers }) {
             <li key={tier.level}>
               <Reveal delay={i * 0.08} className={`pr-tier ${tier.level === 'mid' ? 'pr-tier--feature' : ''}`}>
                 <span className="pr-tier__band" style={{ background: COPY[tier.level].band }} aria-hidden="true" />
-                <h3>{tier.label}</h3>
+                <div className="pr-tier__head">
+                  <h3>{tier.label}</h3>
+                  {tier.level === 'mid' && (
+                    <div className="pr-tier__tag">
+                      <span className="pr-tier__tag-cat">Senior photos</span>
+                      <span className="pr-tier__tag-rec">Recommended</span>
+                    </div>
+                  )}
+                </div>
                 {tier.length && <span className="pr-tier__len">{tier.length}</span>}
                 <span className="pr-tier__price">
                   Usually<b>${tier.range[0]}–{tier.range[1]}</b>
