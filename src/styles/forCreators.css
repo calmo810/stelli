@@ -467,3 +467,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fc *, .fc *::before, .fc *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* The Pricing closer's chrome-star orbit sits up top on phones, so the card
+   grows a little to give it room above the words. */
+@media (max-width: 639px) { .fc-closer--orbit { min-height: 720px; } }

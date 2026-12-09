@@ -715,3 +715,42 @@
   border-radius: 50%;
   background: currentColor;
 }
+
+/* The chrome-star orbit behind a dark section (see src/lib/chromeOrbit.js).
+   The script sets --orbit-x, --orbit-y and --orbit-star on resize, and the
+   big star drifts a few pixels with the pointer through --orbit-par-x/y. */
+.chrome-orbit { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.chrome-orbit__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.chrome-orbit__canvas--front { z-index: 2; }
+.chrome-orbit__center {
+  position: absolute;
+  z-index: 1;
+  left: var(--orbit-x, 70%);
+  top: var(--orbit-y, 45%);
+  transform: translate(-50%, -50%) translate3d(var(--orbit-par-x, 0px), var(--orbit-par-y, 0px), 0);
+  will-change: transform, opacity;
+}
+.chrome-orbit__center .chrome-star__img {
+  filter: drop-shadow(0 0 18px rgba(190, 240, 255, 0.35)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+  animation: chromeOrbitPulse 7s ease-in-out infinite;
+}
+.chrome-orbit__nebula {
+  position: absolute;
+  left: var(--orbit-x, 70%);
+  top: var(--orbit-y, 45%);
+  width: calc(var(--orbit-star, 140px) * 5.2);
+  height: calc(var(--orbit-star, 140px) * 3.4);
+  transform: translate(-50%, -50%) rotate(-8deg);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(150, 190, 255, 0.16), rgba(90, 120, 230, 0.07) 45%, transparent 75%),
+    radial-gradient(closest-side at 58% 46%, rgba(113, 228, 244, 0.06), transparent 70%);
+  filter: blur(6px);
+}
+@keyframes chromeOrbitPulse {
+  0%, 100% { filter: drop-shadow(0 0 14px rgba(190, 240, 255, 0.28)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55)); }
+  50% { filter: drop-shadow(0 0 26px rgba(190, 240, 255, 0.5)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-orbit__center .chrome-star__img { animation: none; }
+}
