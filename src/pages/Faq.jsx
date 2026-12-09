@@ -1,11 +1,20 @@
 import React from 'react';
 import { Mail } from 'lucide-react';
 import Reveal from '@/components/shared/Reveal';
+import ChromeStar from '@/components/shared/ChromeStar';
 import FaqList from '@/components/faq/FaqList';
 import AskStelli from '@/components/faq/AskStelli';
 import { FAQ_EMAIL } from '@/lib/faqThread';
 import '@/styles/forCreators.css';
 import '@/styles/faq.css';
+
+// The chrome Stelli stars, framing the headline (sizes and spots live in faq.css).
+const HERO_STARS = [
+  { pos: 'a', variant: 'large', delay: 0 },
+  { pos: 'b', variant: 'medium', delay: 1.4 },
+  { pos: 'c', variant: 'small', delay: 0.7 },
+  { pos: 'd', variant: 'small', delay: 2.1 },
+];
 
 /**
  * The FAQ: the short answers as an open list, with Stelli's AI beside them for
@@ -17,6 +26,11 @@ export default function Faq() {
     <div className="st-page st-ink fc">
       <div className="fc-sheet">
         <header className="fc-wrap fq-hero">
+          <div className="fq-stars" aria-hidden="true">
+            {HERO_STARS.map((s) => (
+              <ChromeStar key={s.pos} variant={s.variant} delay={s.delay} className={`fq-star fq-star--${s.pos}`} />
+            ))}
+          </div>
           <Reveal className="">
             <p className="fc-kicker">FAQ</p>
           </Reveal>

@@ -2,16 +2,44 @@
    Spacing runs on an 8px rhythm: 8 / 16 / 24 / 32 / 48 / 64 / 96. */
 
 /* ---------- hero ---------- */
-.fq-hero { padding-top: 64px; padding-bottom: 40px; text-align: center; }
-@media (min-width: 960px) { .fq-hero { padding-top: 80px; padding-bottom: 56px; } }
-.fq-title { margin-top: 16px; font-size: clamp(44px, 6.6vw, 84px); }
+.fq-hero { position: relative; isolation: isolate; padding-top: 40px; padding-bottom: 40px; text-align: center; }
+@media (min-width: 960px) { .fq-hero { padding-top: 56px; padding-bottom: 48px; } }
+.fq-hero > :not(.fq-stars) { position: relative; z-index: 1; }
+
+/* chrome stars around the headline; kept clear of the text and of clicks */
+.fq-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.fq-hero .fq-star { position: absolute; }
+.fq-hero .fq-star--a { width: 40px; height: 40px; left: 4%; top: 14px; }
+.fq-hero .fq-star--b { width: 30px; height: 30px; right: 5%; top: 30px; }
+.fq-hero .fq-star--c { width: 22px; height: 22px; right: 12%; top: 4px; }
+.fq-hero .fq-star--d { display: none; }
+@media (min-width: 720px) {
+  .fq-hero .fq-star--a { width: 56px; height: 56px; left: 3%; top: 30%; }
+  .fq-hero .fq-star--b { width: 42px; height: 42px; right: 5%; top: 14%; }
+  .fq-hero .fq-star--c { width: 26px; height: 26px; right: 4%; top: auto; bottom: 16%; }
+  .fq-hero .fq-star--d { display: block; width: 22px; height: 22px; left: 12%; top: 10%; }
+}
+@media (min-width: 960px) {
+  .fq-hero .fq-star--a { width: 64px; height: 64px; left: 9%; top: 34%; }
+  .fq-hero .fq-star--b { width: 46px; height: 46px; right: 10%; top: 16%; }
+  .fq-hero .fq-star--c { width: 28px; height: 28px; right: 16%; bottom: 18%; }
+  .fq-hero .fq-star--d { width: 24px; height: 24px; left: 17%; top: 12%; }
+}
+@media (min-width: 1200px) {
+  .fq-hero .fq-star--a { left: 12%; }
+  .fq-hero .fq-star--b { right: 13%; }
+  .fq-hero .fq-star--c { right: 19%; }
+  .fq-hero .fq-star--d { left: 20%; }
+}
+
+.fq-title { margin-top: 12px; font-size: clamp(44px, 6.6vw, 84px); }
 .fq-sticker {
   display: inline-block; transform: rotate(-2deg);
   padding: 0 .18em .06em; border-radius: .16em;
   background: var(--fc-lime); color: var(--st-ink);
   box-shadow: 0 0 0 .07em hsl(var(--neon-lime) / .3);
 }
-.fq-lede { max-width: 32em; margin: 24px auto 0; }
+.fq-lede { max-width: 32em; margin: 20px auto 0; }
 
 /* ---------- list + chat ---------- */
 .fq-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; padding-bottom: 64px; }
