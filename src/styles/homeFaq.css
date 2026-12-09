@@ -1,0 +1,165 @@
+/* Home page FAQ: the FAQ page's list + chat layout (faq.css), set on the home page's ink.
+   Spacing runs on the same 8px rhythm: 8 / 16 / 24 / 32 / 48 / 64 / 96. */
+
+.hf {
+  --hf-lime: hsl(var(--neon-lime));
+  --hf-ink: hsl(var(--ink));
+  --hf-ease: cubic-bezier(.22, 1, .36, 1);
+  padding: 24px 20px 64px;
+}
+@media (min-width: 768px) { .hf { padding: 32px 40px 96px; } }
+
+.hf-wrap {
+  max-width: 1440px; margin: 0 auto;
+  padding-top: 56px; border-top: 1px solid var(--line);
+}
+@media (min-width: 768px) { .hf-wrap { padding-top: 80px; } }
+
+/* ---------- heading ---------- */
+.hf-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.hf-head > :not(.hf-stars) { position: relative; z-index: 1; }
+.hf-kicker {
+  font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-3);
+}
+.hf-title {
+  margin-top: 12px; font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fg);
+  font-size: clamp(30px, 4.6vw, 64px); max-width: 14em;
+}
+.hf-sticker-wrap { display: inline-block; transform: rotate(-1.5deg); margin-top: .14em; }
+.hf-sticker {
+  background: var(--hf-lime); color: var(--hf-ink); padding: .02em .22em .06em; border-radius: 16px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.hf-all {
+  flex: none; font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--st-accent);
+  text-underline-offset: 4px;
+}
+.hf-all:hover { text-decoration: underline; }
+
+/* chrome stars, off to the side of the headline and out of the way of clicks */
+.hf-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hf-head .hf-star { position: absolute; }
+.hf-head .hf-star--a { width: 30px; height: 30px; right: 4px; top: -28px; }
+.hf-head .hf-star--b { width: 18px; height: 18px; right: 44px; top: -6px; }
+@media (min-width: 768px) {
+  .hf-head .hf-star--a { width: 44px; height: 44px; left: min(56%, 720px); right: auto; top: -8px; }
+  .hf-head .hf-star--b { width: 22px; height: 22px; left: min(61%, 790px); right: auto; top: 42px; }
+}
+
+/* ---------- list + chat ---------- */
+.hf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 40px; }
+@media (min-width: 960px) {
+  .hf-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; margin-top: 56px; }
+}
+
+.hf-qa { border-top: 1px solid var(--line); }
+.hf-qa:last-of-type { border-bottom: 1px solid var(--line); }
+.hf-qa summary {
+  list-style: none; display: flex; align-items: center; gap: 20px; padding: 22px 0; cursor: pointer;
+  font-size: clamp(17px, 1.5vw, 20px); font-weight: 650; letter-spacing: -0.02em; color: var(--fg);
+}
+.hf-qa summary::-webkit-details-marker { display: none; }
+.hf-qa summary i {
+  margin-left: auto; flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px;
+  background: var(--fill); transition: transform .35s var(--hf-ease), background-color .2s ease, color .2s ease;
+}
+.hf-qa summary i svg { width: 16px; height: 16px; }
+.hf-qa summary:hover i { background: var(--fill-2); }
+.hf-qa[open] summary i { transform: rotate(45deg); background: var(--hf-lime); color: var(--hf-ink); }
+.hf-qa summary:focus-visible { outline: 2px solid var(--hf-lime); outline-offset: 4px; border-radius: 8px; }
+.hf-qa__n { flex: none; width: 28px; font-size: 13px; font-weight: 700; letter-spacing: .02em; font-variant-numeric: tabular-nums; color: var(--fg-3); }
+.hf-qa[open] .hf-qa__n { color: var(--hf-lime); }
+.hf-qa__q { min-width: 0; }
+.hf-qa__a {
+  padding: 0 56px 24px 48px; max-width: 64ch; font-size: 15.5px; line-height: 1.65; color: var(--fg-2);
+  animation: hf-qa-in .4s var(--hf-ease);
+}
+.hf-qa__link {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14.5px; font-weight: 650; color: var(--fg);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2);
+}
+.hf-qa__link:hover { text-decoration-color: currentColor; }
+.hf-qa__link svg { width: 15px; height: 15px; }
+.hf-more { margin-top: 32px; }
+@media (max-width: 640px) {
+  .hf-qa summary { gap: 14px; padding: 20px 0; }
+  .hf-qa__n { width: 22px; }
+  .hf-qa__a { padding: 0 8px 22px 36px; }
+}
+
+/* ---------- Ask Stelli card ---------- */
+.hf-chat {
+  display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 70% at 85% 0%, #17244a 0%, hsl(var(--surface)) 62%);
+  box-shadow: inset 0 0 0 1px var(--line), 0 30px 70px -40px rgba(0, 0, 0, .9), 0 0 60px -30px hsl(var(--neon-lime) / .25);
+}
+@media (max-width: 640px) { .hf-chat { border-radius: 22px; } }
+.hf-chat__head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 16px 22px; border-bottom: 1px solid var(--line); }
+.hf-chat__avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--hf-lime); color: var(--hf-ink); }
+.hf-logo {
+  display: block; width: 30px; aspect-ratio: 276 / 153; background: currentColor;
+  -webkit-mask: url('/stelli-logo.svg') center / contain no-repeat; mask: url('/stelli-logo.svg') center / contain no-repeat;
+}
+.hf-chat__name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.hf-chat__ai { font-size: 10px; font-weight: 750; letter-spacing: .08em; padding: 3px 6px; border-radius: 6px; background: var(--fill-2); color: var(--fg-2); }
+.hf-chat__sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; color: var(--fg-3); }
+.hf-chat__live { width: 7px; height: 7px; border-radius: 99px; background: var(--hf-lime); box-shadow: 0 0 0 3px hsl(var(--neon-lime) / .18); }
+
+.hf-chat__log {
+  height: 232px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; padding: 20px 20px 12px;
+  scrollbar-width: thin; scrollbar-color: var(--fill-2) transparent;
+}
+.hf-chat__log > :first-child { margin-top: auto; }
+.hf-msg { display: flex; margin-top: 6px; }
+.hf-msg.gap { margin-top: 14px; }
+.hf-msg.is-me { justify-content: flex-end; }
+.hf-msg__bubble {
+  max-width: 86%; padding: 10px 15px; border-radius: 20px; font-size: 15px; line-height: 1.5; letter-spacing: -0.005em;
+  animation: hf-in .42s var(--hf-ease) both;
+}
+.is-them .hf-msg__bubble { background: var(--fill); border-bottom-left-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+.is-me .hf-msg__bubble { background: var(--hf-lime); color: var(--hf-ink); font-weight: 550; border-bottom-right-radius: 6px; }
+.hf-typing { display: inline-flex; align-items: center; gap: 5px; height: 43px; }
+.hf-typing i { width: 7px; height: 7px; border-radius: 99px; background: var(--fg-2); animation: hf-dot 1.2s infinite ease-in-out; }
+.hf-typing i:nth-child(2) { animation-delay: .15s; }
+.hf-typing i:nth-child(3) { animation-delay: .3s; }
+
+.hf-chat__foot { padding: 12px 16px 16px; border-top: 1px solid var(--line); background: rgba(5, 10, 24, .35); }
+.hf-chat__chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 12px; }
+.hf-chip {
+  height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; color: #fff;
+  background: var(--fill); box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color .2s ease, box-shadow .2s ease, transform .2s var(--hf-ease);
+}
+.hf-chip:hover { background: var(--fill-2); box-shadow: inset 0 0 0 1px hsl(var(--neon-lime) / .45); }
+.hf-chip:active { transform: scale(.97); }
+.hf-chip:disabled { opacity: .55; cursor: default; }
+.hf-chat__field {
+  display: flex; align-items: center; height: 48px; padding: 0 4px 0 20px; border-radius: 999px;
+  background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; color: var(--fg-3);
+  transition: box-shadow .2s ease, color .2s ease;
+}
+.hf-chat__field span { flex: 1; min-width: 0; }
+.hf-chat__field i {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  background: var(--hf-lime); color: var(--hf-ink); transition: transform .25s var(--hf-ease);
+}
+.hf-chat__field i svg { width: 18px; height: 18px; stroke-width: 2.4; }
+.hf-chat__field:hover { color: var(--fg-2); box-shadow: inset 0 0 0 1.5px hsl(var(--neon-lime) / .6); }
+.hf-chat__field:hover i { transform: translateY(-2px); }
+.hf-chat :focus-visible { outline: 2px solid var(--hf-lime); outline-offset: 2px; }
+
+@keyframes hf-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes hf-qa-in { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes hf-dot { 0%, 70%, 100% { opacity: .35; transform: none; } 35% { opacity: 1; transform: translateY(-2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hf-msg__bubble, .hf-qa__a { animation: none; }
+  .hf-typing i { animation: none; opacity: .7; }
+}
+
+/* phones: the button under the list already links to every answer; give the chat a bit more room */
+@media (max-width: 640px) {
+  .hf-all { display: none; }
+  .hf-chat__log { height: 288px; }
+}
