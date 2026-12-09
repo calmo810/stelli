@@ -535,11 +535,17 @@
   animation: chromeStarGlint 6s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--star-delay, 0s) + 1.5s) infinite;
 }
 
-/* The side stars while they swirl around the hero phrase (see starSwirl.js):
+/* The lead star while it swirls around the hero phrase (see starSwirl.js):
    their idle float is held where it is, so nothing snaps at lift-off or
-   landing, and the light trails draw on a canvas just under them. */
+   landing, and its ribbon and dust draw on a canvas just under it. */
 .star-sprinkle { will-change: transform; }
 .star-sprinkle.is-swirling > .chrome-star { animation-play-state: paused; }
+/* The two stars that stay put twinkle while the lead star flies. */
+.star-sprinkle.is-twinkling { animation: starTwinkle var(--twinkle-ms, 1.2s) ease-in-out var(--twinkle-delay, 0s) 2; }
+@keyframes starTwinkle {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.18); filter: brightness(1.45) drop-shadow(0 0 6px rgba(200, 240, 255, 0.7)); }
+}
 .star-swirl-canvas {
   position: absolute;
   inset: 0;
