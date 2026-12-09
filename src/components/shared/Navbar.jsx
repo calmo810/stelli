@@ -19,8 +19,13 @@ const LINKS = [
 export default function Navbar({ inFlow = false }) {
   const [open, setOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
-  const headerRef = useRef(null);
+  // On laptops the home hero carries its own header inside the card, so this
+  // bar stays tucked away until that header has scrolled off.
   const location = useLocation();
+  const [heroNavShown, setHeroNavShown] = useState(
+    () => location.pathname === '/' && typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  );
+  const headerRef = useRef(null);
   const { user } = useCurrentUser();
 
   // Over the home hero the bar stays clear; it turns solid once the photo is
@@ -28,18 +33,25 @@ export default function Navbar({ inFlow = false }) {
   useEffect(() => {
     if (location.pathname !== '/') {
       setPastHero(false);
+      setHeroNavShown(false);
       return undefined;
     }
     const onScroll = () => {
+      const heroNav = document.querySelector('[data-hero-nav]');
+      setHeroNavShown(Boolean(heroNav) && heroNav.getBoundingClientRect().bottom > 0);
       const hero = document.querySelector('[data-hero]');
       if (!hero) return;
       const barH = headerRef.current?.offsetHeight || 64;
-      setPastHero(hero.getBoundingClientRect().bottom <= barH);
+      // With the card header gone the bar sits over the card, so it goes solid.
+      setPastHero(Boolean(heroNav) || hero.getBoundingClientRect().bottom <= barH);
     };
     onScroll();
+    // The hero can mount a beat later than this bar (page transitions).
+    const recheck = [60, 450, 900].map((ms) => setTimeout(onScroll, ms));
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
+      recheck.forEach(clearTimeout);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -56,8 +68,11 @@ export default function Navbar({ inFlow = false }) {
     <>
       <header
         ref={headerRef}
-        className={`st-ink ${inFlow ? 'relative' : 'fixed top-0'} inset-x-0 z-50 transition-[background-color,border-color] duration-500`}
+        className={`st-ink ${inFlow ? 'relative' : 'fixed top-0'} inset-x-0 z-50 transition-[background-color,border-color,transform,opacity] duration-500`}
+        aria-hidden={heroNavShown || undefined}
+        inert={heroNavShown ? '' : undefined}
         style={{
+          ...(heroNavShown && { transform: 'translateY(-100%)', opacity: 0, pointerEvents: 'none' }),
           paddingTop: 'var(--safe-top)',
           background: solid ? 'hsl(var(--ink) / 0.86)' : 'transparent',
           backdropFilter: solid ? 'blur(16px) saturate(1.4)' : 'none',
