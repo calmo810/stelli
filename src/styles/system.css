@@ -228,6 +228,35 @@
   @media (min-width: 640px) { .st-wrap { padding-inline: 20px; } }
   @media (min-width: 1024px) { .st-wrap { padding-inline: 32px; } }
 
+  /* The site footer: one ink card whose edges and corners follow the page
+     above it, so the footer and the sheets line up on every screen.
+     Default: the .st-wrap--wide column (12 / 20 / 32px, 1400px max).
+     A plain .st-wrap page (Browse creators): that narrower 1180px column.
+     .fc pages (Pricing, For creators, FAQ): their full-width sheets (8 / 14px).
+     Home: the .hf column (20 / 40px, 1440px max). */
+  .st-footer {
+    --footer-edge: 12px;
+    --footer-wrap: 1400px;
+    --footer-max: calc(var(--footer-wrap) - 2 * var(--footer-edge));
+    --footer-top: 8px;
+    padding: var(--footer-top) var(--footer-edge) 16px;
+  }
+  @media (min-width: 640px) { .st-footer { --footer-edge: 20px; } }
+  @media (min-width: 768px) { .st-footer { padding-bottom: 32px; } }
+  @media (min-width: 1024px) { .st-footer { --footer-edge: 32px; } }
+  .st-footer .st-footer__card {
+    max-width: var(--footer-max);
+    margin-inline: auto;
+    border-radius: var(--r-lg);
+  }
+  @media (min-width: 640px) { .st-footer .st-footer__card { border-radius: var(--r-xl); } }
+
+  body:has(main .st-wrap:not([class*='st-wrap--'])) .st-footer { --footer-wrap: 1180px; }
+  body:has(.fc) .st-footer { --footer-edge: 8px; --footer-top: 8px; --footer-max: none; }
+  @media (min-width: 640px) { body:has(.fc) .st-footer { --footer-edge: 14px; --footer-top: 14px; } }
+  body:has(.hf) .st-footer { --footer-edge: 20px; --footer-max: 1440px; }
+  @media (min-width: 768px) { body:has(.hf) .st-footer { --footer-edge: 40px; } }
+
   /* The big bright sheet a screen's content sits on. */
   .st-sheet {
     position: relative;
