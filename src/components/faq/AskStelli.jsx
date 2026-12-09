@@ -92,8 +92,12 @@ export default function AskStelli() {
   const later = (fn, ms) => timers.current.push(setTimeout(fn, Math.max(0, ms)));
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  /** Stelli types for a beat, then the reply lands. Replies queue in order. */
-  const stelliSays = useCallback((say, { after = 500, typed } = {}) => {
+  /**
+   * Stelli types for a beat, then the reply lands. Replies queue in order.
+   * @param {string | { label: string, path: string }} say
+   * @param {{ after?: number, typed?: number }} [opts]
+   */
+  const stelliSays = useCallback((say, { after = 500, typed = undefined } = {}) => {
     const t0 = Date.now();
     const quick = reducedMotion();
     const isLink = typeof say !== 'string';
