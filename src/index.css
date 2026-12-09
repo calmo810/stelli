@@ -546,20 +546,10 @@
   animation: chromeStarGlint 6s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--star-delay, 0s) + 1.5s) infinite;
 }
 
-/* The star that swoops around a typewriter word, and its sparkle trail. */
-.orbit-star {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0.78em;
-  height: 0.78em;
-  object-fit: contain;
-  opacity: 0;
-  pointer-events: none;
-  user-select: none;
-  will-change: transform, left, top;
-  filter: drop-shadow(0 0 0.12em rgba(220, 250, 255, 0.85)) drop-shadow(0 0 0.3em rgba(196, 248, 42, 0.45));
-}
+/* The side stars while they swirl around the hero phrase (see starSwirl.js),
+   and the sparkle trail they leave. */
+.star-sprinkle { will-change: transform; }
+.star-sprinkle.is-swirling > .chrome-star { animation: none; }
 
 .orbit-spark {
   position: absolute;
