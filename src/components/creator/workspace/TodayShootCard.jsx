@@ -1,11 +1,11 @@
 import React from 'react';
-import { ArrowUpRight, CalendarDays, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import CopyLinkPill from '@/components/dashboard/CopyLinkPill';
 import { money, timeLabel } from '@/lib/format';
 
 function whenLabel(eventDate) {
-  if (!eventDate) return 'Open';
+  if (!eventDate) return 'Date open';
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const target = new Date(eventDate + 'T00:00:00');
@@ -16,32 +16,28 @@ function whenLabel(eventDate) {
   return 'Completed';
 }
 
-
+/**
+ * The one card on Today that looks ahead: the next booked shoot, or, with
+ * nothing booked, a nudge to share the page. The page's review state is said
+ * once at the top of Today, so it is not repeated here.
+ */
 export default function TodayShootCard({ shoot, profile }) {
   if (!shoot) {
-    // Only a live page can take bookings; until then, say where it stands.
     const live = profile?.status === 'approved' && !profile?.under_review;
     return (
-      <section className="arch-open">
-        <div className="arch-open__copy">
-          <div className="arch-open__top">
-            <span><Sparkles className="h-3 w-3" strokeWidth={2.5} /> Availability</span>
-            <b>{live ? 'Open' : 'Not live yet'}</b>
+      <section className="ct-card ct-shoot ct-shoot--empty" aria-label="Next shoot">
+        <p className="ct-label">Next shoot</p>
+        <h2 className="ct-shoot__empty-title">Nothing booked yet.</h2>
+        <p className="ct-shoot__empty-copy">
+          {live
+            ? 'Share your page and new requests land in Needs you.'
+            : 'Requests open as soon as your page is live.'}
+        </p>
+        {live && (
+          <div className="ct-shoot__actions">
+            <CopyLinkPill creator={profile} tone="soft" />
           </div>
-          {live ? (
-            <>
-              <h2>You’re available for new bookings.</h2>
-              <p>Share your profile when you’re ready for new work.</p>
-              <span><CopyLinkPill creator={profile} tone="soft" className="arch-open__link" /></span>
-            </>
-          ) : (
-            <>
-              <h2>{profile?.under_review ? 'Your page is on hold.' : 'Your page is in review.'}</h2>
-              <p>{profile?.under_review ? 'A founder is looking at it. Clients can’t book you until it is back.' : 'Keep polishing it while you wait. Requests open the moment you’re approved.'}</p>
-              <span><Link to="/edit-profile" className="st-btn st-btn--soft st-btn--sm arch-open__link">Edit your page</Link></span>
-            </>
-          )}
-        </div>
+        )}
       </section>
     );
   }
@@ -51,29 +47,30 @@ export default function TodayShootCard({ shoot, profile }) {
   const details = [timeLabel(shoot.event_time, 'Time TBD'), shoot.location].filter(Boolean).join(' · ');
 
   return (
-    <section className="arch-booking">
-      <div className="arch-booking__top">
-        <span><CalendarDays className="h-3 w-3" strokeWidth={2.5} /> Next up</span>
-        <b>{whenLabel(shoot.event_date)}</b>
+    <section className="ct-card ct-shoot" aria-label="Next shoot">
+      <div className="ct-shoot__top">
+        <p className="ct-label">Next shoot</p>
+        <span className="ct-shoot__when">{whenLabel(shoot.event_date)}</span>
       </div>
-      <div className="arch-booking__main">
-        <div className="arch-booking__date">
+      <div className="ct-shoot__main">
+        <div className="ct-shoot__date" aria-hidden="true">
           <span>{date ? date.toLocaleDateString('en-US', { month: 'short' }) : 'TBD'}</span>
           <strong>{date ? date.getDate() : '—'}</strong>
         </div>
-        <div>
+        <div className="min-w-0">
           <h2>{shoot.client_name || 'Client shoot'}</h2>
           <p>{type}</p>
           <small>{details}</small>
         </div>
       </div>
-      <div className="arch-booking__bottom">
-        <span className="arch-booking__payout">
-          <small>Payout</small>
+      <div className="ct-shoot__bottom">
+        <span className="ct-shoot__payout">
+          <small>Your payout</small>
           <strong>{money(shoot.creator_payout)}</strong>
         </span>
-        <Link to={'/messages/' + shoot.id} aria-label="Open this shoot">
-          <ArrowUpRight className="h-4 w-4" strokeWidth={2.6} />
+        <Link to={'/messages/' + shoot.id} className="st-btn st-btn--ink st-btn--sm">
+          Open shoot
+          <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.6} />
         </Link>
       </div>
     </section>

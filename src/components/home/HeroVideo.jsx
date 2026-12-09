@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import SmoothImage from '@/components/shared/SmoothImage';
-import { STAR_SWIRL_EVENT, SWIRL_TRIP_MS } from '@/components/home/starSwirl';
 
 // Full-bleed hero still: Elon University's main quad with the Alamance
 // Building, taken at full resolution (2460px) from the Stelli brand guide.
@@ -34,11 +33,6 @@ const HOLD_MS = 1800;
 const DELETE_MS = 25;
 const GAP_MS = 250;
 const START_MS = 600;
-
-// Phrases the side stars fly in and swirl around once they finish typing.
-// They hold until the stars are home again.
-const ORBIT_PHRASES = new Set(['senior pics by the fountain?']);
-const ORBIT_HOLD_MS = SWIRL_TRIP_MS + 500;
 
 const EMPTY_TYPER = { index: 0, text: '', deleting: false, started: false };
 
@@ -102,7 +96,6 @@ export default function HeroVideo() {
   const heroRef = useRef(null);
   const parallaxRef = useRef(null);
   const copyRef = useRef(null);
-  const highlightRef = useRef(null);
 
   // Scroll parallax: the photo sinks slower than the page and the copy lifts
   // and fades, so the hero hands off to the next section instead of cutting.
@@ -148,7 +141,7 @@ export default function HeroVideo() {
         delay = typer.started ? TYPE_MS : START_MS;
         next = { ...typer, text: target.slice(0, typer.text.length + 1), started: true };
       } else {
-        delay = ORBIT_PHRASES.has(target) ? ORBIT_HOLD_MS : HOLD_MS;
+        delay = HOLD_MS;
         next = { ...typer, deleting: true };
       }
     } else if (typer.text.length > 0) {
@@ -165,14 +158,6 @@ export default function HeroVideo() {
 
   const shownText = reduced ? PHRASES[0] : typer.text;
   const tilt = TILTS[typer.index % TILTS.length];
-  const showOrbit =
-    !reduced && !typer.deleting && ORBIT_PHRASES.has(PHRASES[typer.index]) && typer.text === PHRASES[typer.index];
-
-  // Once a swirl phrase is fully typed, call the side stars in.
-  useEffect(() => {
-    if (!showOrbit || !highlightRef.current) return;
-    window.dispatchEvent(new CustomEvent(STAR_SWIRL_EVENT, { detail: { target: highlightRef.current } }));
-  }, [showOrbit]);
   const longest = PHRASES.reduce((a, phrase) => (phrase.length > a.length ? phrase : a), '');
 
   return (
@@ -232,7 +217,7 @@ export default function HeroVideo() {
               <span
                 style={{ ...TILT, transform: `rotate(${tilt}deg)`, transition: 'transform 420ms ease-out' }}
               >
-                <span ref={highlightRef} style={HIGHLIGHT}>
+                <span style={HIGHLIGHT}>
                   <span style={{ fontStyle: 'italic' }}>{shownText}</span>
                   {!reduced && <span style={CARET} />}
                 </span>

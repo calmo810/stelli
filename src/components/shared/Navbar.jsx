@@ -56,7 +56,9 @@ export default function Navbar({ inFlow = false }) {
     <>
       <header
         ref={headerRef}
-        className={`st-ink ${inFlow ? 'relative' : 'fixed top-0'} inset-x-0 z-50 transition-[background-color,border-color] duration-500`}
+        className={`st-ink ${inFlow ? 'relative' : 'fixed top-0'} inset-x-0 z-50 transition-[background-color,border-color] duration-500 ${
+          isHome && !solid ? 'home-bar-in-card' : ''
+        }`}
         style={{
           paddingTop: 'var(--safe-top)',
           background: solid ? 'hsl(var(--ink) / 0.86)' : 'transparent',
@@ -77,8 +79,8 @@ export default function Navbar({ inFlow = false }) {
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `inline-flex min-h-[40px] items-center rounded-full px-4 text-[14px] font-semibold transition-colors ${
-                    isActive ? 'bg-fill text-fg' : 'text-fg-2 hover:bg-fill-2 hover:text-fg'
+                  `inline-flex min-h-[40px] items-center px-4 text-[14px] font-semibold transition-colors ${
+                    isActive ? 'text-neon-lime' : 'text-fg-2 hover:text-fg'
                   }`
                 }
               >

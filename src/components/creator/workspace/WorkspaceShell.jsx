@@ -7,8 +7,11 @@ import '@/styles/creatorWorkspace.css';
 import '@/styles/creatorArchitecture.css';
 import '@/styles/creatorDesktop.css';
 import '@/styles/creatorContinuity.css';
+import '@/styles/creatorToday.css';
 import { preloadCreatorPane } from '@/lib/preloadCreatorWorkspace';
+import useIsDesktop from '@/hooks/useIsDesktop';
 
+/** The phone's four doors, in its bottom bar. */
 export const TABS = [
   { to: '/lensman-dashboard', key: 'today', label: 'Today', icon: Sun },
   { to: '/lensman-dashboard/requests', key: 'work', label: 'Work', icon: Briefcase },
@@ -16,8 +19,11 @@ export const TABS = [
   { to: '/lensman-dashboard/profile', key: 'profile', label: 'Profile', icon: UserRound },
 ];
 
-/** Which of the four doors a path belongs to. Requests, shoots and money are all Work. */
-function sectionOf(path) {
+/** A laptop's three doors, in the side rail: Calendar lives inside Work there. */
+const RAIL_TABS = TABS.filter((tab) => tab.key !== 'calendar');
+
+/** Which door a path belongs to. Requests, shoots and money are all Work, and on a laptop Calendar is too. */
+function sectionOf(path, desktop) {
   if (
     path.startsWith('/lensman-dashboard/requests') ||
     path.startsWith('/lensman-dashboard/bookings') ||
@@ -25,22 +31,24 @@ function sectionOf(path) {
   ) {
     return 'work';
   }
-  if (path.startsWith('/lensman-dashboard/calendar')) return 'calendar';
+  if (path.startsWith('/lensman-dashboard/calendar')) return desktop ? 'work' : 'calendar';
   if (path.startsWith('/lensman-dashboard/profile')) return 'profile';
   return 'today';
 }
 
 /**
  * The creator workspace frame: four doors on a phone with a bottom toggle bar
- * and a sideways swipe between them, the same four in a side rail on desktop.
+ * and a sideways swipe between them; three (Today, Work, Profile) in a side
+ * rail on a laptop.
  */
 export default function WorkspaceShell({ profile, user, counts = {}, children }) {
   const location = useLocation();
   const navigate = useNavigate();
   const touch = useRef(null);
+  const desktop = useIsDesktop();
 
   const path = location.pathname.replace(/\/$/, '') || '/lensman-dashboard';
-  const activeKey = sectionOf(path);
+  const activeKey = sectionOf(path, desktop);
   const isToday = path === '/lensman-dashboard';
   const index = TABS.findIndex((tab) => tab.key === activeKey);
   const name = profile?.display_name || user?.full_name || 'Your profile';
@@ -71,7 +79,7 @@ export default function WorkspaceShell({ profile, user, counts = {}, children })
   const badgeFor = (key) => (key === 'work' ? Number((/** @type {any} */ (counts)).requests || 0) : 0);
 
   return (
-    <div className={`wk arch-workspace ${isToday ? 'arch-workspace--today' : ''}`}>
+    <div className={`wk arch-workspace ${isToday ? (desktop ? 'arch-workspace--home' : 'arch-workspace--today') : ''}`}>
       <div className="arch-workspace__frame mx-auto flex w-full max-w-[1540px] gap-5 px-4 pb-[calc(104px+var(--safe-bottom))] pt-2 sm:px-6 lg:px-7 lg:pb-14 lg:pt-10">
         <aside className="wk-rail">
           <div className="flex items-center gap-3 px-2 pb-6">
@@ -87,7 +95,7 @@ export default function WorkspaceShell({ profile, user, counts = {}, children })
           </div>
 
           <nav aria-label="Creator workspace">
-            {TABS.map(({ to, key, label, icon: Icon }) => {
+            {RAIL_TABS.map(({ to, key, label, icon: Icon }) => {
               const count = badgeFor(key);
               return (
                 <Link
@@ -108,15 +116,17 @@ export default function WorkspaceShell({ profile, user, counts = {}, children })
         </aside>
 
         <div className="arch-workspace__main min-w-0 flex-1 lg:max-w-none">
-          {!isToday && (
+          {!isToday && !desktop && (
             <p className="wk-kicker">{format(new Date(), 'EEEE, MMM d')}</p>
           )}
 
           <div
             className={
-              isToday
-                ? 'arch-workspace__body arch-workspace__body--today'
-                : 'arch-workspace__body mt-4'
+              desktop
+                ? 'arch-workspace__body'
+                : isToday
+                  ? 'arch-workspace__body arch-workspace__body--today'
+                  : 'arch-workspace__body mt-4'
             }
             onTouchStart={startTouch}
             onTouchEnd={endTouch}

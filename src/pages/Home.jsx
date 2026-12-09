@@ -29,9 +29,13 @@ export default function Home() {
       {phone ? (
         <PhoneHero />
       ) : (
-        <div className="relative">
-          <StarSprinkle />
-          <HeroVideo />
+        /* On laptops the hero sits in a rounded card with a thin ink margin
+           (see .home-hero-frame in index.css). */
+        <div className="home-hero-frame">
+          <div className="home-hero-card relative">
+            <StarSprinkle />
+            <HeroVideo />
+          </div>
         </div>
       )}
       {/* On phones the hero already splits clients from photographers. */}
