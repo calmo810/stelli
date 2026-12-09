@@ -5,6 +5,7 @@ import { MapPin, X } from 'lucide-react';
 import { accentOf, galleryImages, ratingLabel, taglineOf } from '@/lib/creatorBrowse';
 import { displayNameOf } from '@/lib/creatorProfile';
 import SmoothImage from '@/components/shared/SmoothImage';
+import PortraitPop from '@/components/shared/PortraitPop';
 
 /** A small numbered fact, so the numbers read at a glance. */
 function Fact({ label, value }) {
@@ -135,6 +136,7 @@ export default function QuickViewSheet({ creator, onClose }) {
 
           {/* Their face, overlapping the work, with the rest of the set to flip through. */}
           <div className="relative z-[1] -mt-9 flex items-end justify-between gap-3 px-[22px]">
+            <PortraitPop accent={accent}>
             <div
               className="h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full bg-fill-2"
               style={{
@@ -149,6 +151,7 @@ export default function QuickViewSheet({ creator, onClose }) {
                 </div>
               )}
             </div>
+            </PortraitPop>
 
             {images.length > 3 && (
               <div className="flex min-w-0 gap-1.5 pb-0.5" aria-label="All photos">

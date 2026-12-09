@@ -5,6 +5,7 @@ import PrintWall from '@/components/profile/PrintWall';
 import PastShoots from '@/components/profile/PastShoots';
 import { PH } from '@/lib/wizardData';
 import { MARKET_LABEL, accentColor, displaySettings, galleryComposition, printLabel } from '@/lib/creatorProfile';
+import PortraitPop from '@/components/shared/PortraitPop';
 import './creatorProfile.css';
 
 /**
@@ -66,11 +67,13 @@ export default function CreatorProfile({
         )}
 
         <section className="cp-who" aria-label={`About ${name}`}>
-          {creator?.profile_image ? (
-            <img className="cp-avatar" src={creator.profile_image} alt={preview ? '' : name} />
-          ) : (
-            <div className="cp-avatar" aria-hidden>{(name[0] || '?').toUpperCase()}</div>
-          )}
+          <PortraitPop accent={accent}>
+            {creator?.profile_image ? (
+              <img className="cp-avatar" src={creator.profile_image} alt={preview ? '' : name} />
+            ) : (
+              <div className="cp-avatar" aria-hidden>{(name[0] || '?').toUpperCase()}</div>
+            )}
+          </PortraitPop>
           <div className="min-w-0">
             <p className="cp-eyebrow">{MARKET_LABEL} · Photographer</p>
             {preview ? <p className="cp-name">{name}</p> : <h1 className="cp-name">{name}</h1>}
