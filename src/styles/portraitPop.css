@@ -1,0 +1,138 @@
+/* PortraitPop: a photographer's round portrait that lifts, rings in chrome,
+   catches a glint and sprouts a chrome star on hover (or tap on touch). */
+
+.st-portrait {
+  --pop-acc: hsl(var(--neon-lime));
+  --pop-ease: cubic-bezier(.2, 1.5, .4, 1);
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  line-height: 0;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.st-portrait__lift {
+  position: relative;
+  display: block;
+  border-radius: 50%;
+  transition: transform .55s var(--pop-ease);
+  will-change: transform;
+}
+
+/* Soft colored halo behind the photo. */
+.st-portrait__glow {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--pop-acc), transparent 75%);
+  filter: blur(10px);
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity .45s ease, transform .55s var(--pop-ease);
+}
+
+/* Spinning chrome ring, drawn over the photo's own accent ring. */
+.st-portrait__ring {
+  position: absolute;
+  inset: -7px;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    var(--pop-acc), #ffffff 12%, #8fe9f6 22%, #3a4458 34%, #e8eef6 46%,
+    var(--pop-acc) 58%, #ffffff 70%, #5a6478 82%, #cff5ff 92%, var(--pop-acc)
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+
+/* A band of light that sweeps the photo once. */
+.st-portrait__glint {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .55) 48%, rgba(200, 245, 255, .3) 53%, transparent 64%);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+}
+
+/* The little chrome star at the corner. */
+.st-portrait__star {
+  position: absolute;
+  top: -14%;
+  right: -16%;
+  z-index: 3;
+  width: 46%;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55));
+  opacity: 0;
+  transform: scale(0) rotate(-120deg);
+  transition: opacity .25s ease, transform .6s var(--pop-ease);
+}
+
+/* ---------- lit ---------- */
+.st-portrait:hover .st-portrait__lift,
+.st-portrait.is-pop .st-portrait__lift {
+  transform: translateY(-4px) scale(1.12);
+}
+.st-portrait:hover .st-portrait__glow,
+.st-portrait.is-pop .st-portrait__glow {
+  opacity: .55;
+  transform: scale(1);
+}
+.st-portrait:hover .st-portrait__ring,
+.st-portrait.is-pop .st-portrait__ring {
+  opacity: 1;
+  animation: stPortraitSpin 2.4s linear infinite;
+}
+.st-portrait:hover .st-portrait__glint,
+.st-portrait.is-pop .st-portrait__glint {
+  animation: stPortraitGlint 1.1s cubic-bezier(.45, 0, .2, 1) .1s both;
+}
+.st-portrait:hover .st-portrait__star,
+.st-portrait.is-pop .st-portrait__star {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  transition-delay: .08s;
+  animation: stPortraitTwinkle 2.4s ease-in-out .7s infinite;
+}
+
+@keyframes stPortraitSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes stPortraitGlint {
+  from { background-position: 120% 0; }
+  to { background-position: -20% 0; }
+}
+@keyframes stPortraitTwinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(.86) rotate(18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-portrait__lift,
+  .st-portrait__glow,
+  .st-portrait__star { transition: opacity .3s ease; }
+  .st-portrait:hover .st-portrait__lift,
+  .st-portrait.is-pop .st-portrait__lift { transform: none; }
+  .st-portrait:hover .st-portrait__ring,
+  .st-portrait.is-pop .st-portrait__ring,
+  .st-portrait:hover .st-portrait__glint,
+  .st-portrait.is-pop .st-portrait__glint,
+  .st-portrait:hover .st-portrait__star,
+  .st-portrait.is-pop .st-portrait__star { animation: none; }
+  .st-portrait:hover .st-portrait__star,
+  .st-portrait.is-pop .st-portrait__star { transform: none; }
+}
