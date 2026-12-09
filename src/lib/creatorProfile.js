@@ -73,8 +73,8 @@ export const DURATIONS = ['30 min', '45 min', '1 hr', '1.5 hr', '2 hr', '3 hr', 
 /** Each package level, with Stelli's suggested price range for it. Creators set their own price; this is guidance. */
 export const TIER_LEVELS = [
   { k: 'low', label: 'Low', range: [60, 90] },
-  { k: 'mid', label: 'Mid', range: [90, 150] },
-  { k: 'high', label: 'High', range: [150, 200] },
+  { k: 'mid', label: 'Mid', range: [95, 150] },
+  { k: 'high', label: 'High', range: [155, 200] },
 ];
 
 /* ---------- how the work hangs ---------- */
