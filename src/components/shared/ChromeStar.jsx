@@ -11,12 +11,13 @@ export const CHROME_STARS = {
 
 export default function ChromeStar({
   variant = 'medium',
+  src: srcOverride = undefined,
   size = 32,
   delay = 0,
   className = '',
   style = undefined,
 }) {
-  const src = CHROME_STARS[variant] || CHROME_STARS.medium;
+  const src = srcOverride || CHROME_STARS[variant] || CHROME_STARS.medium;
   return (
     <span
       aria-hidden
