@@ -9,9 +9,13 @@ import Reveal from '@/components/shared/Reveal';
 export default function Home() {
   return (
     <div className="relative bg-ink">
-      <div className="relative">
-        <StarSprinkle />
-        <HeroVideo />
+      {/* On laptops the hero sits in a rounded card with a thin ink margin
+          (see .home-hero-frame in index.css); phones stay full-bleed. */}
+      <div className="home-hero-frame">
+        <div className="home-hero-card relative">
+          <StarSprinkle />
+          <HeroVideo />
+        </div>
       </div>
       <Reveal><TwoDoors /></Reveal>
       <Reveal><MeetCreators /></Reveal>

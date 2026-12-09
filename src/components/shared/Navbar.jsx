@@ -56,7 +56,9 @@ export default function Navbar({ inFlow = false }) {
     <>
       <header
         ref={headerRef}
-        className={`st-ink ${inFlow ? 'relative' : 'fixed top-0'} inset-x-0 z-50 transition-[background-color,border-color] duration-500`}
+        className={`st-ink ${inFlow ? 'relative' : 'fixed top-0'} inset-x-0 z-50 transition-[background-color,border-color] duration-500 ${
+          isHome && !solid ? 'home-bar-in-card' : ''
+        }`}
         style={{
           paddingTop: 'var(--safe-top)',
           background: solid ? 'hsl(var(--ink) / 0.86)' : 'transparent',
