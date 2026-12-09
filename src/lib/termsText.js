@@ -1,12 +1,12 @@
 /**
- * Stelli's Terms and Conditions, version 2026-10-22.
+ * Stelli's Terms and Conditions, version 2026-12-09.
  *
  * Kept in its own module because it is long and changes rarely: the rest of
  * the legal helpers stay small and easy to scan.
  */
 export const TERMS_CONTENT = `Stelli Terms and Conditions
 
-Last updated: October 22, 2026 · Effective: October 22, 2026
+Last updated: December 9, 2026 · Effective: December 9, 2026
 
 1. These Terms and who they are between
 
@@ -96,9 +96,9 @@ Stelli offers the Formats below. Creators set their prices and specify duration,
 
 6.1 Creators set their prices. Each Creator sets the price for each Format and add-on they offer.
 
-6.2 Stelli fees. The Client service fee is 14% of the Creator’s agreed service price, including purchased add-ons. The Creator platform fee is 14% of the same amount and is deducted from the Creator’s gross allocation. Taxes and tips are excluded from that fee base. Checkout shows the Client’s total and the Creator’s anticipated net amount. For example, a $100 Creator service price results in a $114 Client charge and an $86 Creator payout, before taxes and tips. Confirmed Bookings retain their agreed rates; later add-ons use the rates applicable to that Booking unless both parties expressly agree otherwise. Cancellation allocations are governed by Section 9.
+6.2 Stelli fees. The Client service fee is 14% of the Creator’s agreed service price, including purchased add-ons. The Creator platform fee is 14% of the same amount and is deducted from the Creator’s gross allocation. Taxes and tips are excluded from that fee base. Prices shown to Clients are all-in: each price already includes the Client service fee, rounded to the nearest whole dollar, so the Client service fee on a Booking may differ slightly from exactly 14%. The Creator is shown the all-in price and their anticipated net amount. For example, a $100 Creator service price is shown to the Client as $114, and the Creator is paid $86, before taxes and tips. Confirmed Bookings retain their agreed rates; later add-ons use the rates applicable to that Booking unless both parties expressly agree otherwise. Cancellation allocations are governed by Section 9.
 
-6.3 Checkout total. Before payment, checkout displays the Creator’s service price, purchased add-ons, Client service fee, and any applicable transaction taxes. That total is the amount authorized for the Booking. Later add-ons and approved excluded expenses under Section 5.6 are additional only if agreed and authorized as described above.
+6.3 Checkout total. Before payment, checkout displays the all-in price of the Shoot and of each purchased add-on, each including the Client service fee, and any applicable transaction taxes. The Booking Contract states the Client service fee included in that total. That total is the amount authorized for the Booking. Later add-ons and approved excluded expenses under Section 5.6 are additional only if agreed and authorized as described above.
 
 6.4 Changing our fees. We can change our fees for future bookings on notice under Section 22. A fee change never applies to a Booking already confirmed.
 

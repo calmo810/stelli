@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { Loader2, Lock, Clock } from 'lucide-react';
-import { clientTotal, SERVICE_FEE_RATE } from '@/lib/threadPricing';
+import { clientPrice, clientTotal, creatorPayout } from '@/lib/threadPricing';
 import Pill from '@/components/shared/Pill';
 
 const dollars = (value) =>
@@ -39,8 +39,10 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
   const price = Number(quote.amount || 0);
   const subtotal =
     Math.round((price + chosen.reduce((sum, a) => sum + (Number(a.price) || 0), 0)) * 100) / 100;
-  const total = clientTotal(subtotal);
-  const fee = Math.round((total - subtotal) * 100) / 100;
+  // Clients see all-in prices: Stelli's fee is already inside every number.
+  const isClient = role === 'client';
+  const shown = (amount) => (isClient ? clientPrice(amount) : Number(amount || 0));
+  const total = clientTotal(price, chosen);
 
   const toggle = (name) =>
     setPicked((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
@@ -114,7 +116,7 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold text-fg-3">QUOTE</p>
-          <p className="mt-2 text-[38px] font-semibold leading-none text-fg">{dollars(price)}</p>
+          <p className="mt-2 text-[38px] font-semibold leading-none text-fg">{dollars(shown(price))}</p>
           <p className="mt-2 text-[14px] text-fg-3">{quote.included_edits || 30} edited photos</p>
         </div>
         {quote.expires_at && quote.status === 'sent' && !dead && (
@@ -146,7 +148,7 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
                   }}
                 >
                   {addOn.name}
-                  {addOn.price ? ` · +${dollars(addOn.price)}` : ''}
+                  {addOn.price ? ` · +${dollars(shown(addOn.price))}` : ''}
                 </button>
               );
             })}
@@ -160,7 +162,7 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
           {chosen.map((addOn) => (
             <span key={addOn.name} className="rounded-[980px] bg-fill px-4 py-2 text-[14px] text-fg-2">
               {addOn.name}
-              {addOn.price ? ` · +${dollars(addOn.price)}` : ''}
+              {addOn.price ? ` · +${dollars(shown(addOn.price))}` : ''}
             </span>
           ))}
         </div>
@@ -174,7 +176,7 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
               className="rounded-[980px] bg-fill px-4 py-2 text-[14px] text-fg-2"
             >
               {addOn.name}
-              {addOn.price ? ` · +${dollars(addOn.price)}` : ''}
+              {addOn.price ? ` · +${dollars(shown(addOn.price))}` : ''}
             </span>
           ))}
         </div>
@@ -214,11 +216,6 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
             </p>
           ) : (
             <>
-              <div className="mt-4 flex items-center justify-between border-t border-line pt-4 text-[13px] text-fg-3">
-                <span>Service fee · {Math.round(SERVICE_FEE_RATE * 100)}%</span>
-                <span className="text-fg-2">{dollars(fee)}</span>
-              </div>
-
               <Pill
                 as="button"
                 type="button"
@@ -243,7 +240,7 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
               )}
 
               <p className="mt-3 text-[12px] leading-relaxed text-fg-3">
-                {dollars(total)} total. Held safely by Stelli until your photos arrive. Paying accepts the{' '}
+                {dollars(total)} total, everything included. Held safely by Stelli until your photos arrive. Paying accepts the{' '}
                 {accepted && booking?.contract_id ? (
                   <Link to={`/agreements/${booking.contract_id}`} className="underline underline-offset-2 hover:text-fg">
                     booking agreement
@@ -260,6 +257,18 @@ export default function QuoteCard({ quote, booking, role, onChanged }) {
             </>
           )}
         </>
+      )}
+
+      {!isClient && price > 0 && (
+        <p className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-4 text-[13px] text-fg-3">
+          <span>
+            Client sees <b className="font-semibold text-fg-2">{dollars(total)}</b>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            You get <b className="font-semibold text-fg-2">{dollars(creatorPayout(subtotal))}</b>
+          </span>
+        </p>
       )}
 
       {role === 'lensman' && (

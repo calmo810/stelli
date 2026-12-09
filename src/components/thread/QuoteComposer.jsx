@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Loader2, Plus, X } from 'lucide-react';
-import { creatorPayout } from '@/lib/threadPricing';
+import { clientPrice, creatorPayout } from '@/lib/threadPricing';
 import Pill from '@/components/shared/Pill';
 import { fieldClass, labelClass } from '@/lib/glassField';
 
@@ -96,7 +96,8 @@ export default function QuoteComposer({ open, onClose, booking, payoutsReady, on
 
         {amount && Number(amount) > 0 && (
           <p className="mt-2 text-[12px] text-fg-3">
-            You receive ${creatorPayout(Number(amount)).toLocaleString()} after Stelli's fee
+            Client sees ${clientPrice(Number(amount)).toLocaleString()} · You get $
+            {creatorPayout(Number(amount)).toLocaleString()} after Stelli's fee
           </p>
         )}
 

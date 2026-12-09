@@ -23,8 +23,9 @@ export default function MoneySplit() {
             <span className="fc-badge"><ShieldCheck aria-hidden="true" />Stelli's share</span>
             <h3 className="fc-h2"><span>{FEE_PERCENT} per booking.</span><span className="fc-quiet">Out of the payout, not your pocket.</span></h3>
             <p className="fc-body">
-              Stelli's platform fee is {FEE_PERCENT} of your agreed price, taken from the payout. The client pays a
-              separate {FEE_PERCENT} service fee on top, shown to them at checkout. Tips skip the fee entirely.
+              Stelli's platform fee is {FEE_PERCENT} of your agreed price, taken from the payout. Clients see all-in
+              prices, with their own {FEE_PERCENT} service fee already inside, so a $100 quote shows to them as $114.
+              Tips skip the fee entirely.
             </p>
           </Reveal>
         </div>
