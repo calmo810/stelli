@@ -178,6 +178,30 @@ function makeSparkle() {
 }
 
 /**
+ * One speck of dust. Free specks (dust, mist, glint) ride their own orbit;
+ * trail specks follow a star at a lag.
+ * @typedef {object} Speck
+ * @property {'dust' | 'mist' | 'glint' | 'trail'} kind
+ * @property {number} size
+ * @property {number} alpha
+ * @property {number} color
+ * @property {number} tw
+ * @property {number} ph
+ * @property {number} dInc
+ * @property {number} lift
+ * @property {number} [keep]
+ * @property {number} [a]
+ * @property {number} [M0]
+ * @property {number} [n]
+ * @property {number} [every]
+ * @property {number} [flare]
+ * @property {number} [lag]
+ * @property {number} [sway]
+ * @property {number} [swayF]
+ * @property {number} [da]
+ */
+
+/**
  * Starts the orbit inside `host`. `back` and `front` are the two canvases,
  * `center` is the element holding the big star. Returns a stop function.
  */
@@ -223,6 +247,7 @@ export function startChromeOrbit({ host, back, front, center, field: fieldCanvas
   // faint mist that gives each ring a soft glow, and a few specks that flare.
   const rings = RINGS.map((ring) => {
     const n = TAU / ring.period;
+    /** @type {Speck[]} */
     const specks = [];
     const freeSpeck = (kind) => {
       // Gaussian-ish spread across the ring's width, so its edges are soft.
