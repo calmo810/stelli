@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Loader2 } from 'lucide-react';
 import { money } from '@/lib/format';
+import { openStripeDashboard } from '@/lib/stripeDashboard';
 
 
 /**
@@ -20,6 +21,16 @@ export default function PayoutsCard({ profile, needsInfo, waitingTotal = 0, onRe
   const run = async (action) => {
     setBusy(true);
     setError('');
+    if (action === 'dashboard') {
+      try {
+        await openStripeDashboard();
+      } catch (e) {
+        setError(e.message);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const response = await base44.functions.invoke('startPayoutSetup', {
         origin: window.location.origin,
@@ -27,8 +38,7 @@ export default function PayoutsCard({ profile, needsInfo, waitingTotal = 0, onRe
       });
       const data = response.data || {};
       if (data.url) {
-        if (action === 'dashboard') window.open(data.url, '_blank', 'noopener');
-        else window.location.href = data.url;
+        window.location.href = data.url;
         return;
       }
       if (action === 'status') await onRefresh?.();
