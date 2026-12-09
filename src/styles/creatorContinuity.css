@@ -168,9 +168,7 @@
     0 14px 28px -25px rgba(26,59,98,.38);
 }
 
-.arch-tab .wk-card--lime,
-.arch-tab .wk-card--amber,
-.arch-tab .wk-card--blush {
+.arch-tab .wk-card--lime {
   background: rgba(255,255,255,.68);
 }
 
@@ -184,7 +182,6 @@
 
 .arch-tab .wk-title,
 .arch-tab .wk-big,
-.arch-tab .wk-ink,
 .arch-tab .text-ink {
   color: #0a1730;
 }
@@ -272,7 +269,6 @@
 }
 
 .arch-tab .wk-row .text-ink,
-.arch-tab .wk-row .wk-ink,
 .arch-tab .wk-row b,
 .arch-tab .wk-row .text-white {
   color: #fff !important;
@@ -318,15 +314,6 @@
 .arch-tab--calendar {
   display: grid;
   gap: 15px;
-}
-
-.calendar-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(348px, 470px);
-  align-items: end;
-  gap: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(19,42,77,.12);
 }
 
 .calendar-export {
@@ -627,8 +614,7 @@
 }
 
 .arch-tab--calendar .wk-appt-time b,
-.arch-tab--calendar .wk-appt .text-ink,
-.arch-tab--calendar .wk-appt .wk-ink {
+.arch-tab--calendar .wk-appt .text-ink {
   color: #fff !important;
 }
 
@@ -780,11 +766,6 @@
     justify-content: flex-start;
   }
 
-  .calendar-head {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
-
   .calendar-export {
     max-width: 540px;
   }
@@ -793,11 +774,6 @@
 @media (max-width: 900px) {
   .arch-tab {
     border-radius: 28px;
-  }
-
-  .calendar-head {
-    grid-template-columns: 1fr;
-    align-items: start;
   }
 
   .calendar-export {

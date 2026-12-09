@@ -5,10 +5,11 @@ import { preloadCreatorPane } from '@/lib/preloadCreatorWorkspace';
 const SECTIONS = [
   { to: '/lensman-dashboard/requests', label: 'Requests', counted: true },
   { to: '/lensman-dashboard/bookings', label: 'Shoots' },
+  { to: '/lensman-dashboard/calendar', label: 'Calendar' },
   { to: '/lensman-dashboard/earnings', label: 'Money' },
 ];
 
-/** The three rooms inside Work: what came in, what is booked, what it pays. */
+/** The four rooms inside Work: what came in, what is booked, when it is, what it pays. */
 export default function WorkTabs({ requests = 0 }) {
   return (
     <div className="wk-seg wk-seg--full">

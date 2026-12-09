@@ -1,38 +1,38 @@
 import React, { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { format } from 'date-fns';
-import { Briefcase, CalendarDays, Sun, UserRound } from 'lucide-react';
+import { Briefcase, Sun, UserRound } from 'lucide-react';
 import '@/styles/creatorWorkspace.css';
 import '@/styles/creatorArchitecture.css';
 import '@/styles/creatorDesktop.css';
 import '@/styles/creatorContinuity.css';
+import '@/styles/creatorToday.css';
 import { preloadCreatorPane } from '@/lib/preloadCreatorWorkspace';
 
 export const TABS = [
   { to: '/lensman-dashboard', key: 'today', label: 'Today', icon: Sun },
   { to: '/lensman-dashboard/requests', key: 'work', label: 'Work', icon: Briefcase },
-  { to: '/lensman-dashboard/calendar', key: 'calendar', label: 'Calendar', icon: CalendarDays },
   { to: '/lensman-dashboard/profile', key: 'profile', label: 'Profile', icon: UserRound },
 ];
 
-/** Which of the four doors a path belongs to. Requests, shoots and money are all Work. */
+/** Which of the three doors a path belongs to. Requests, shoots, calendar and money are all Work. */
 function sectionOf(path) {
   if (
     path.startsWith('/lensman-dashboard/requests') ||
     path.startsWith('/lensman-dashboard/bookings') ||
+    path.startsWith('/lensman-dashboard/calendar') ||
     path.startsWith('/lensman-dashboard/earnings')
   ) {
     return 'work';
   }
-  if (path.startsWith('/lensman-dashboard/calendar')) return 'calendar';
   if (path.startsWith('/lensman-dashboard/profile')) return 'profile';
   return 'today';
 }
 
 /**
- * The creator workspace frame: four doors on a phone with a bottom toggle bar
- * and a sideways swipe between them, the same four in a side rail on desktop.
+ * The creator workspace frame: three doors (Today, Work, Profile). A bottom
+ * toggle bar and a sideways swipe on a phone, the same three in a side rail
+ * on desktop.
  */
 export default function WorkspaceShell({ profile, user, counts = {}, children }) {
   const location = useLocation();
@@ -71,7 +71,7 @@ export default function WorkspaceShell({ profile, user, counts = {}, children })
   const badgeFor = (key) => (key === 'work' ? Number((/** @type {any} */ (counts)).requests || 0) : 0);
 
   return (
-    <div className={`wk arch-workspace ${isToday ? 'arch-workspace--today' : ''}`}>
+    <div className={`wk arch-workspace ${isToday ? 'arch-workspace--home' : ''}`}>
       <div className="arch-workspace__frame mx-auto flex w-full max-w-[1540px] gap-5 px-4 pb-[calc(104px+var(--safe-bottom))] pt-2 sm:px-6 lg:px-7 lg:pb-14 lg:pt-10">
         <aside className="wk-rail">
           <div className="flex items-center gap-3 px-2 pb-6">
@@ -108,16 +108,8 @@ export default function WorkspaceShell({ profile, user, counts = {}, children })
         </aside>
 
         <div className="arch-workspace__main min-w-0 flex-1 lg:max-w-none">
-          {!isToday && (
-            <p className="wk-kicker">{format(new Date(), 'EEEE, MMM d')}</p>
-          )}
-
           <div
-            className={
-              isToday
-                ? 'arch-workspace__body arch-workspace__body--today'
-                : 'arch-workspace__body mt-4'
-            }
+            className="arch-workspace__body"
             onTouchStart={startTouch}
             onTouchEnd={endTouch}
           >

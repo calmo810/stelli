@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
+import { timeLabel } from '@/lib/format';
 import { statusChip } from '@/lib/threadStatus';
 
 function dateParts(booking) {
@@ -27,7 +28,7 @@ export default function UpcomingShoots({ shoots = [], emptyText }) {
       {shoots.map((booking) => {
         const { top, bottom } = dateParts(booking);
         const meta = [
-          booking.event_time,
+          timeLabel(booking.event_time),
           booking.event_type?.replace(/_/g, ' '),
           booking.location,
         ]

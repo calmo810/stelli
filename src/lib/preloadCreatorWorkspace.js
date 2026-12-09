@@ -3,9 +3,9 @@ const PANES = {
   work: [
     () => import('@/pages/creator/CreatorRequests'),
     () => import('@/pages/creator/CreatorBookings'),
+    () => import('@/pages/creator/CreatorCalendar'),
     () => import('@/pages/creator/CreatorEarnings'),
   ],
-  calendar: [() => import('@/pages/creator/CreatorCalendar')],
   profile: [() => import('@/pages/creator/CreatorPublicProfile')],
 };
 
