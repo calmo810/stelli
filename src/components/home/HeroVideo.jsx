@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import SmoothImage from '@/components/shared/SmoothImage';
-import OrbitStar from '@/components/home/OrbitStar';
+import { STAR_SWIRL_EVENT, SWIRL_TOTAL_MS } from '@/components/home/starSwirl';
 
 // Full-bleed hero still: Elon University's main quad with the Alamance
 // Building, taken at full resolution (2460px) from the Stelli brand guide.
@@ -36,10 +36,10 @@ const DELETE_MS = 25;
 const GAP_MS = 250;
 const START_MS = 600;
 
-// Phrases a chrome star swoops around once they finish typing. They hold a
-// little longer so the word gets a beat after the star leaves.
-const ORBIT_PHRASES = new Set(["senior pics by the fountain?"]);
-const ORBIT_HOLD_MS = 2900;
+// Phrases the side stars fly in and swirl around once they finish typing.
+// They hold until the stars are home again.
+const ORBIT_PHRASES = new Set(['senior pics by the fountain?']);
+const ORBIT_HOLD_MS = SWIRL_TOTAL_MS + 450;
 
 const EMPTY_TYPER = { index: 0, text: '', deleting: false, started: false };
 
@@ -168,6 +168,12 @@ export default function HeroVideo() {
   const tilt = TILTS[typer.index % TILTS.length];
   const showOrbit =
     !reduced && !typer.deleting && ORBIT_PHRASES.has(PHRASES[typer.index]) && typer.text === PHRASES[typer.index];
+
+  // Once a swirl phrase is fully typed, call the side stars in.
+  useEffect(() => {
+    if (!showOrbit || !highlightRef.current) return;
+    window.dispatchEvent(new CustomEvent(STAR_SWIRL_EVENT, { detail: { target: highlightRef.current } }));
+  }, [showOrbit]);
   const longest = PHRASES.reduce((a, phrase) => (phrase.length > a.length ? phrase : a), '');
 
   return (
@@ -227,19 +233,12 @@ export default function HeroVideo() {
                 <span style={HIGHLIGHT}>{`${longest} `}</span>
               </span>
               <span
-                style={{
-                  ...TILT,
-                  position: 'relative',
-                  isolation: 'isolate',
-                  transform: `rotate(${tilt}deg)`,
-                  transition: 'transform 420ms ease-out',
-                }}
+                style={{ ...TILT, transform: `rotate(${tilt}deg)`, transition: 'transform 420ms ease-out' }}
               >
-                <span ref={highlightRef} style={{ ...HIGHLIGHT, position: 'relative', zIndex: 1 }}>
+                <span ref={highlightRef} style={HIGHLIGHT}>
                   <span style={{ fontStyle: 'italic' }}>{shownText}</span>
                   {!reduced && <span style={CARET} />}
                 </span>
-                {showOrbit && <OrbitStar targetRef={highlightRef} />}
               </span>
             </span>
           </h1>
