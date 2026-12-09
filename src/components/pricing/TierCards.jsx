@@ -4,7 +4,7 @@ import Reveal from '@/components/shared/Reveal';
 const COPY = {
   low: { band: 'var(--fc-lime)', line: 'One spot, about 15 edited photos. Good for a new profile pic or a quick update.' },
   mid: { band: 'var(--fc-cyan)', line: 'Up to two spots and an outfit change, about 30 edited photos.' },
-  high: { band: 'var(--fc-magenta)', line: 'As many spots and outfits as you want, about 50 edited photos. Made for senior portraits and graduation.' },
+  high: { band: 'var(--fc-magenta)', line: 'As many spots and outfits as you want, about 50 edited photos. Made for graduation weekend.' },
 };
 
 /** The three package levels creators offer, with Stelli's price range for each. */
