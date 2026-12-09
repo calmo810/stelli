@@ -237,12 +237,6 @@
     opacity: 1;
   }
 
-  /* Slow camera drift on the hero still. */
-  .ken-burns {
-    animation: stelliKenBurns 28s cubic-bezier(.45, 0, .55, 1) infinite alternate;
-    will-change: transform;
-  }
-
   /* Stelli Display: Fraunces cut with its soft, slightly wonky optical axes so
      headlines feel drawn rather than typeset. */
   .stelli-display {
@@ -493,11 +487,6 @@
   to { width: 100%; }
 }
 
-@keyframes stelliKenBurns {
-  from { transform: scale(1.04) translate3d(0, 0, 0); }
-  to { transform: scale(1.14) translate3d(-1.2%, -1.5%, 0); }
-}
-
 /* Chrome stars: a slow float, a slight 3D tilt, and a band of light that
    sweeps across the metal, clipped to the star's own shape. */
 .chrome-star {
@@ -602,7 +591,6 @@
 @media (prefers-reduced-motion: reduce) {
   .stelli-img { filter: none; transform: none; }
   .chrome-star, .chrome-star__body, .chrome-star__img, .chrome-star__glint { animation: none; }
-  .ken-burns { animation: none; }
   .stelli-shimmer {
     background: none;
     color: #fff;

@@ -1,18 +1,18 @@
-// The side stars' swirl. Each star has a mind of its own: it lifts off its
-// spot, darts in, curls and loops around the hero phrase on its own wandering
-// route (passing behind the word above it and in front below), drifts, darts
-// again, and then glides back to its spot and settles. No bounce.
+// The side stars' swirl, meant to feel like stars circling a fairytale castle:
+// each star lifts off its spot, sails in on a long arc, circles the hero phrase
+// in a steady, graceful loop (behind the word across the top, in front across
+// the bottom), and sails back to its spot, trailing sparkle dust that drifts
+// down like snow.
 //
-// What keeps it clean:
-// - Each route is one smooth spline (centripetal Catmull-Rom, so no kinks),
-//   sampled by arc length. Speed comes from a hand-shaped profile with darts
-//   and drifts that starts and ends at zero, so take-off and landing are soft.
-// - Loops are layered on as small circles that fade in and out, so they never
-//   start or stop abruptly.
-// - Trails and the falling glints are drawn on one canvas as additive light.
+// What keeps it calm and clean:
+// - One continuous route per star (arc in, loop, arc out) with matching
+//   tangents where the pieces meet, sampled by arc length, and one gentle
+//   easing over the whole trip: it starts and ends at rest, with an even
+//   glide in between. No darting, no overshoot.
+// - Trails are soft tapered ribbons of light on a canvas, and the dust is
+//   shed evenly by distance travelled, so it reads as a steady stream.
 // - "Behind the word" is an exact cut-out of the highlight's rotated box, and
-//   a star only switches between behind and in front when it is clear of the
-//   word, so it never pops.
+//   a star only changes sides when it is clear of the word, so it never pops.
 // - The stars' idle float is paused, not removed, so nothing snaps.
 //
 // The hero asks for it with a window event carrying the phrase element:
@@ -20,109 +20,42 @@
 export const STAR_SWIRL_EVENT = 'stelli:star-swirl';
 
 const TAU = Math.PI * 2;
-const TRAIL_MS = 210;
-const GLINT_MS = 1100;
-const MAX_TRIP_MS = 3300;
-const MAX_DELAY_MS = 260;
-export const SWIRL_TOTAL_MS = MAX_TRIP_MS + MAX_DELAY_MS + GLINT_MS;
+const TRIP_MS = 4200;
+const STAGGER_MS = 220;
+const TRAIL_MS = 340;
+const DUST_MS = 1700;
+const DUST_EVERY_PX = 7;
+// How long until every star is home again (the hero holds the phrase that long).
+export const SWIRL_TRIP_MS = TRIP_MS + STAGGER_MS * 2;
 
-// Each star's personality, in sprinkle order. Radii are multiples of the
-// word's edge, in units of a pad that scales with the font; turns is how far
-// it travels around the word.
-const PERSONAS = [
-  { dir: 1, turns: 1.15, reach: [0.5, 2.0], curls: 2, curlR: 0.42, darts: 3, grow: 1.35, trip: 3200, delay: 0 },
-  { dir: -1, turns: 1.4, reach: [0.6, 2.3], curls: 3, curlR: 0.34, darts: 4, grow: 1.5, trip: 3050, delay: 160 },
-  { dir: 1, turns: 1.7, reach: [0.4, 1.7], curls: 3, curlR: 0.5, darts: 4, grow: 1.65, trip: 3300, delay: 90 },
+// Per star, in sprinkle order: how far its loop sits out from the word (in
+// units of a pad that scales with the font), how many times it circles, and
+// how large it grows at the peak. All circle the same way, like a carousel.
+const LOOPS = [
+  { out: 1.0, turns: 1.0, grow: 1.35, breathe: 0.12 },
+  { out: 1.7, turns: 1.0, grow: 1.45, breathe: 0.1 },
+  { out: 0.55, turns: 1.25, grow: 1.6, breathe: 0.14 },
 ];
 
-const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
 const smoothstep = (a, b, t) => {
   const x = clamp((t - a) / (b - a), 0, 1);
   return x * x * (3 - 2 * x);
 };
-const gauss = (x, mu, w) => Math.exp(-((x - mu) * (x - mu)) / (2 * w * w));
+const rand = (a, b) => a + Math.random() * (b - a);
+const unit = (x, y) => {
+  const l = Math.hypot(x, y) || 1;
+  return { x: x / l, y: y / l };
+};
 
-// Centripetal Catmull-Rom through points, densely sampled.
-function spline(points, perSeg = 36) {
-  const out = [];
-  const P = [points[0], ...points, points[points.length - 1]];
-  const tj = (ti, a, b) => ti + Math.pow(Math.hypot(b.x - a.x, b.y - a.y) || 0.001, 0.5);
-  for (let i = 0; i < P.length - 3; i += 1) {
-    const [p0, p1, p2, p3] = [P[i], P[i + 1], P[i + 2], P[i + 3]];
-    const t0 = 0;
-    const t1 = tj(t0, p0, p1);
-    const t2 = tj(t1, p1, p2);
-    const t3 = tj(t2, p2, p3);
-    for (let k = 0; k < perSeg; k += 1) {
-      const t = t1 + ((t2 - t1) * k) / perSeg;
-      const lerp = (a, b, ta, tb) => ({
-        x: ((tb - t) / (tb - ta)) * a.x + ((t - ta) / (tb - ta)) * b.x,
-        y: ((tb - t) / (tb - ta)) * a.y + ((t - ta) / (tb - ta)) * b.y,
-      });
-      const A1 = lerp(p0, p1, t0, t1);
-      const A2 = lerp(p1, p2, t1, t2);
-      const A3 = lerp(p2, p3, t2, t3);
-      const B1 = lerp(A1, A2, t0, t2);
-      const B2 = lerp(A2, A3, t1, t3);
-      out.push(lerp(B1, B2, t1, t2));
-    }
-  }
-  out.push(points[points.length - 1]);
-  return out;
-}
-
-function lengthTable(pts) {
-  const lens = [0];
-  for (let k = 1; k < pts.length; k += 1) lens.push(lens[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y));
-  return lens;
-}
-
-function sampleAt(pts, lens, d) {
-  let lo = 0;
-  let hi = lens.length - 1;
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (lens[mid] < d) lo = mid;
-    else hi = mid;
-  }
-  const f = (d - lens[lo]) / (lens[hi] - lens[lo] || 1);
-  return { x: pts[lo].x + (pts[hi].x - pts[lo].x) * f, y: pts[lo].y + (pts[hi].y - pts[lo].y) * f };
-}
-
-// Progress along the route over time: zero speed at both ends, with darts
-// (short bursts) and drifts (slow patches) at the star's own moments.
-function speedProfile(darts) {
-  const bursts = Array.from({ length: darts }, (_, i) => ({
-    mu: (i + 1) / (darts + 1) + rand(-0.06, 0.06),
-    amp: rand(1.1, 2.2),
-    w: rand(0.025, 0.045),
-  }));
-  const drifts = Array.from({ length: darts - 1 }, (_, i) => ({
-    mu: (i + 1.5) / (darts + 1) + rand(-0.04, 0.04),
-    w: rand(0.03, 0.05),
-  }));
-  const N = 400;
-  const S = [0];
-  for (let k = 1; k <= N; k += 1) {
-    const u = k / N;
-    let v = Math.pow(Math.sin(Math.PI * u), 1.4);
-    let boost = 1;
-    bursts.forEach((b) => {
-      boost += b.amp * gauss(u, b.mu, b.w);
-    });
-    drifts.forEach((d) => {
-      boost *= 1 - 0.55 * gauss(u, d.mu, d.w);
-    });
-    v *= boost;
-    S.push(S[k - 1] + v);
-  }
-  const total = S[N];
-  return (u) => {
-    const x = clamp(u, 0, 1) * N;
-    const i = Math.min(N - 1, Math.floor(x));
-    return (S[i] + (S[i + 1] - S[i]) * (x - i)) / total;
-  };
+function bezier(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  const a = u * u * u;
+  const b = 3 * u * u * t;
+  const c = 3 * u * t * t;
+  const d = t * t * t;
+  return { x: a * p0.x + b * p1.x + c * p2.x + d * p3.x, y: a * p0.y + b * p1.y + c * p2.y + d * p3.y };
 }
 
 // The phrase's highlight as its true rotated box, in layer coordinates.
@@ -172,11 +105,10 @@ export function runStarSwirl({ layer, stars, target }) {
   sizeCanvas();
 
   const quad0 = highlightQuad(target, layer.getBoundingClientRect());
-  const hx = quad0.w / 2;
-  const hy = quad0.h / 2;
+  const pad = Math.min(quad0.h * 0.45, 36);
 
   const runs = stars.map((el, i) => {
-    const me = PERSONAS[i % PERSONAS.length];
+    const loop = LOOPS[i % LOOPS.length];
     const inner = el.firstElementChild;
     let float = { x: 0, y: 0 };
     const m = inner ? getComputedStyle(inner).transform : 'none';
@@ -185,56 +117,62 @@ export function runStarSwirl({ layer, stars, target }) {
       float = { x: v[4], y: v[5] };
     }
     const size = el.offsetWidth;
-    const layoutCenter = { x: el.offsetLeft + size / 2, y: el.offsetTop + size / 2 };
     // The route starts and ends at the star's resting spot; its paused idle
     // float rides along inside, so lift-off and landing line up exactly.
-    const home = { ...layoutCenter };
-
-    // Waypoints relative to the phrase's center, so the whole route follows
-    // the phrase if the hero drifts with scroll. Home stays put.
-    const pad = Math.min(hy * 0.9, 36);
-    // Distance out from the word's edge is added, not multiplied, so a wide
-    // phrase doesn't fling the stars across the screen.
-    const ell = (angle, out) => ({ x: Math.cos(angle) * (hx + pad * out), y: Math.sin(angle) * (hy + pad * out * 1.1) });
-    const homeAngle = Math.atan2((home.y - quad0.cy) / (hy + pad), (home.x - quad0.cx) / (hx + pad));
-    const sweep = TAU * me.turns * me.dir;
-    const count = Math.round(5 + me.turns * 4);
-    const rel = [];
-    for (let k = 0; k <= count; k += 1) {
-      const f = k / count;
-      const angle = homeAngle + me.dir * 0.35 + sweep * f + rand(-0.12, 0.12);
-      // Wander in and out: near the word, then out wide, never the same twice.
-      const out = k % 2 ? rand(me.reach[0], me.reach[0] + 0.3) : rand(me.reach[1] - 0.5, me.reach[1]);
-      rel.push(ell(angle, out));
-    }
-    const curls = Array.from({ length: me.curls }, (_, k) => ({
-      mu: (k + 1) / (me.curls + 1) + rand(-0.07, 0.07),
-      w: rand(0.05, 0.08),
-      r: me.curlR * (hy + pad) * rand(0.8, 1.2),
-      spin: rand(2.2, 3.2) * me.dir * (Math.random() < 0.3 ? -1 : 1),
-      phase: rand(0, TAU),
-    }));
-
-    return {
-      el,
-      me,
-      size,
-      float,
-      layoutCenter,
-      home,
-      rel,
-      curls,
-      progress: speedProfile(me.darts),
-      trip: me.trip * rand(0.95, 1.05),
-      delay: me.delay,
-      trail: [],
-      glints: [],
-      rot: 0,
-      last: null,
-      behind: false,
-      done: false,
-    };
+    const home = { x: el.offsetLeft + size / 2, y: el.offsetTop + size / 2 };
+    const rx = quad0.w / 2 + pad * loop.out;
+    const ry = quad0.h / 2 + pad * loop.out * 1.1;
+    // Join the loop a little past the point nearest home, leave a little
+    // before it, so both arcs flow along the loop instead of cutting across.
+    const homeAngle = Math.atan2((home.y - quad0.cy) / ry, (home.x - quad0.cx) / rx);
+    const theta0 = homeAngle + 0.6;
+    const exitBase = homeAngle - 0.5;
+    const n = Math.max(1, Math.round((theta0 + TAU * loop.turns - exitBase) / TAU));
+    const theta1 = exitBase + TAU * n;
+    return { el, loop, size, float, home, rx, ry, theta0, theta1, delay: i * STAGGER_MS, trail: [], dust: [], travelled: 0, rot: 0, last: null, behind: false, done: false };
   });
+
+  // The whole route for one star around the phrase's current center.
+  const buildPath = (r, cx, cy) => {
+    const breathe = (t) => 1 + r.loop.breathe * Math.sin((t - r.theta0) * 1.5);
+    const E = (t) => ({ x: cx + Math.cos(t) * r.rx * breathe(t), y: cy + Math.sin(t) * r.ry * breathe(t) });
+    const T = (t) => unit(-Math.sin(t) * r.rx, Math.cos(t) * r.ry);
+    const pts = [];
+    // Arc in: rise from home, then sweep onto the loop along its direction.
+    const a3 = E(r.theta0);
+    const ta = T(r.theta0);
+    const dIn = Math.hypot(a3.x - r.home.x, a3.y - r.home.y);
+    const a2 = { x: a3.x - ta.x * dIn * 0.6, y: a3.y - ta.y * dIn * 0.6 };
+    const a1 = { x: r.home.x + (a2.x - r.home.x) * 0.25, y: r.home.y - dIn * 0.35 };
+    for (let k = 0; k < 60; k += 1) pts.push(bezier(r.home, a1, a2, a3, k / 60));
+    const steps = Math.ceil(((r.theta1 - r.theta0) / TAU) * 160);
+    for (let k = 0; k < steps; k += 1) pts.push(E(r.theta0 + ((r.theta1 - r.theta0) * k) / steps));
+    // Arc out: leave the loop along its direction, rise, and settle home.
+    const b0 = E(r.theta1);
+    const tb = T(r.theta1);
+    const dOut = Math.hypot(b0.x - r.home.x, b0.y - r.home.y);
+    const b1 = { x: b0.x + tb.x * dOut * 0.6, y: b0.y + tb.y * dOut * 0.6 };
+    const b2 = { x: r.home.x + (b1.x - r.home.x) * 0.25, y: r.home.y - dOut * 0.3 };
+    for (let k = 0; k <= 60; k += 1) pts.push(bezier(b0, b1, b2, r.home, k / 60));
+    const lens = [0];
+    for (let k = 1; k < pts.length; k += 1) lens.push(lens[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y));
+    return { pts, lens, total: lens[lens.length - 1] };
+  };
+
+  const at = (path, s) => {
+    const d = s * path.total;
+    let lo = 0;
+    let hi = path.lens.length - 1;
+    while (hi - lo > 1) {
+      const mid = (lo + hi) >> 1;
+      if (path.lens[mid] < d) lo = mid;
+      else hi = mid;
+    }
+    const f = (d - path.lens[lo]) / (path.lens[hi] - path.lens[lo] || 1);
+    const a = path.pts[lo];
+    const b = path.pts[hi];
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+  };
 
   const clearStar = (r) => {
     r.el.style.transform = '';
@@ -242,6 +180,7 @@ export function runStarSwirl({ layer, stars, target }) {
     r.el.style.zIndex = '';
   };
 
+  // Clip path (in the star's own pre-transform space) that cuts out the word.
   const cutOut = (r, p, rotDeg, scale, quad) => {
     const a = (-rotDeg * Math.PI) / 180;
     const cos = Math.cos(a);
@@ -268,19 +207,20 @@ export function runStarSwirl({ layer, stars, target }) {
     ctx.restore();
   };
 
-  // A trail is one tapered ribbon per stretch (filled once, so overlaps never
-  // brighten into beads): a soft wide glow, then a bright thin core.
+  // A trail is one tapered ribbon per stretch, filled once so overlaps never
+  // brighten into beads: a soft wide glow, then a fine bright core.
   const ribbon = (pts, widthAt) => {
     const left = [];
     const right = [];
     for (let k = 0; k < pts.length; k += 1) {
       const a = pts[Math.max(0, k - 1)];
       const b = pts[Math.min(pts.length - 1, k + 1)];
-      const n = { x: -(b.y - a.y), y: b.x - a.x };
-      const l = Math.hypot(n.x, n.y) || 1;
+      const nx = -(b.y - a.y);
+      const ny = b.x - a.x;
+      const l = Math.hypot(nx, ny) || 1;
       const w = widthAt(k) / 2;
-      left.push({ x: pts[k].x + (n.x / l) * w, y: pts[k].y + (n.y / l) * w });
-      right.push({ x: pts[k].x - (n.x / l) * w, y: pts[k].y - (n.y / l) * w });
+      left.push({ x: pts[k].x + (nx / l) * w, y: pts[k].y + (ny / l) * w });
+      right.push({ x: pts[k].x - (nx / l) * w, y: pts[k].y - (ny / l) * w });
     }
     ctx.beginPath();
     ctx.moveTo(left[0].x * dpr, left[0].y * dpr);
@@ -291,18 +231,17 @@ export function runStarSwirl({ layer, stars, target }) {
   };
 
   const drawTrail = (r, now, behind) => {
-    // Split into stretches on the same side of the word.
-    const runsOf = [];
+    const stretches = [];
     let cur = [];
     r.trail.forEach((q) => {
       if (q.behind === behind) cur.push(q);
       else if (cur.length) {
-        runsOf.push(cur);
+        stretches.push(cur);
         cur = [];
       }
     });
-    if (cur.length) runsOf.push(cur);
-    runsOf.forEach((pts) => {
+    if (cur.length) stretches.push(cur);
+    stretches.forEach((pts) => {
       if (pts.length < 3) return;
       const head = pts[pts.length - 1];
       const tail = pts[0];
@@ -313,30 +252,31 @@ export function runStarSwirl({ layer, stars, target }) {
         return g;
       };
       const life = (q) => Math.max(0, 1 - (now - q.t) / TRAIL_MS);
-      ctx.fillStyle = grad(0.16, '150, 230, 255');
-      ribbon(pts, (k) => r.size * 0.55 * pts[k].scale * life(pts[k]));
-      ctx.fillStyle = grad(0.85, '245, 255, 252');
-      ribbon(pts, (k) => r.size * 0.16 * pts[k].scale * life(pts[k]));
+      ctx.fillStyle = grad(0.14, '170, 235, 255');
+      ribbon(pts, (k) => r.size * 0.5 * pts[k].scale * life(pts[k]));
+      ctx.fillStyle = grad(0.6, '250, 255, 250');
+      ribbon(pts, (k) => r.size * 0.12 * pts[k].scale * life(pts[k]));
     });
   };
 
-  const drawGlints = (r, now, behind) => {
-    r.glints.forEach((g) => {
+  // Sparkle dust: tiny four-point glints that drift down and twinkle out.
+  const drawDust = (r, now, behind) => {
+    r.dust.forEach((g) => {
       if (g.behind !== behind) return;
-      const k = (now - g.t) / GLINT_MS;
+      const k = (now - g.t) / DUST_MS;
       if (k >= 1) return;
-      const x = g.x + Math.sin(k * 5 + g.phase) * g.sway;
-      const y = g.y + k * g.fall;
-      const a = (1 - k) * (k < 0.15 ? k / 0.15 : 1);
-      const s = g.size * dpr;
-      ctx.fillStyle = `rgba(225, 250, 255, ${0.85 * a})`;
+      const x = (g.x + Math.sin(k * 3.2 + g.phase) * g.sway) * dpr;
+      const y = (g.y + g.fall * (k * (2 - k))) * dpr;
+      const twinkle = 0.65 + 0.35 * Math.sin(now / 120 + g.phase);
+      const a = (1 - k) * smoothstep(0, 0.08, k) * twinkle;
+      const s = g.size * dpr * (1 - k * 0.4);
+      ctx.fillStyle = `rgba(${g.tint}, ${0.9 * a})`;
       ctx.beginPath();
-      // A tiny four-point glint.
-      ctx.moveTo(x * dpr, y * dpr - s);
-      ctx.quadraticCurveTo(x * dpr, y * dpr, x * dpr + s, y * dpr);
-      ctx.quadraticCurveTo(x * dpr, y * dpr, x * dpr, y * dpr + s);
-      ctx.quadraticCurveTo(x * dpr, y * dpr, x * dpr - s, y * dpr);
-      ctx.quadraticCurveTo(x * dpr, y * dpr, x * dpr, y * dpr - s);
+      ctx.moveTo(x, y - s);
+      ctx.quadraticCurveTo(x, y, x + s, y);
+      ctx.quadraticCurveTo(x, y, x, y + s);
+      ctx.quadraticCurveTo(x, y, x - s, y);
+      ctx.quadraticCurveTo(x, y, x, y - s);
       ctx.fill();
     });
   };
@@ -349,45 +289,27 @@ export function runStarSwirl({ layer, stars, target }) {
     if (canvas.width !== Math.round(layer.clientWidth * dpr)) sizeCanvas();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
     let busy = false;
 
     for (const r of runs) {
-      const u = (now - start - r.delay) / r.trip;
+      const u = (now - start - r.delay) / TRIP_MS;
       if (u >= 1 && !r.done) {
         r.done = true;
         clearStar(r);
       } else if (u > 0 && u < 1) {
-        // Route: home, the wandering loop around the phrase, home.
-        const pts = spline([r.home, ...r.rel.map((q) => ({ x: quad.cx + q.x, y: quad.cy + q.y })), r.home]);
-        const lens = lengthTable(pts);
-        const s = r.progress(u);
-        const base = sampleAt(pts, lens, s * lens[lens.length - 1]);
-        // Loops layered on top, each fading in and out so it never jerks.
-        let cxo = 0;
-        let cyo = 0;
-        let curlSpin = 0;
-        r.curls.forEach((c) => {
-          const env = gauss(u, c.mu, c.w) * smoothstep(0, 0.12, u) * (1 - smoothstep(0.88, 1, u));
-          const ang = c.phase + (c.spin * TAU * (u - c.mu)) / (c.w * 4);
-          cxo += Math.cos(ang) * c.r * env;
-          cyo += Math.sin(ang) * c.r * env;
-          curlSpin += env * c.spin * 40;
-        });
-        const p = { x: base.x + cxo, y: base.y + cyo };
-
-        const grow = smoothstep(0, 0.14, u) * (1 - smoothstep(0.86, 1, u));
-        const depth = clamp((p.y - quad.cy) / (hy * 2.2), -1, 1);
-        const scale = 1 + (r.me.grow - 1) * grow + 0.18 * depth * grow;
+        const path = buildPath(r, quad.cx, quad.cy);
+        const p = at(path, easeInOutSine(u));
+        const grow = smoothstep(0, 0.2, u) * (1 - smoothstep(0.8, 1, u));
+        const depth = clamp((p.y - quad.cy) / r.ry, -1, 1);
+        const scale = 1 + (r.loop.grow - 1) * grow + 0.15 * depth * grow;
+        // A slow, even turn, with only a hint of lean into the curves.
         if (r.last) {
           const vx = (p.x - r.last.x) / Math.max(1, now - r.last.t);
-          const bank = clamp(vx * 16, -26, 26);
-          r.rot += (bank - r.rot) * 0.2;
+          r.rot += (clamp(vx * 6, -10, 10) - r.rot) * 0.06;
         }
+        const step = r.last ? Math.hypot(p.x - r.last.x, p.y - r.last.y) : 0;
         r.last = { x: p.x, y: p.y, t: now };
-        const rotDeg = r.rot + curlSpin;
-        // Where the star actually shows: the route point plus its paused float,
-        // turned and scaled with it.
+        const rotDeg = r.rot + u * 120;
         const ra = (rotDeg * Math.PI) / 180;
         const pv = {
           x: p.x + (r.float.x * Math.cos(ra) - r.float.y * Math.sin(ra)) * scale,
@@ -398,30 +320,42 @@ export function runStarSwirl({ layer, stars, target }) {
         if (!overQuad(quad, pv, (r.size * scale) / 2)) r.behind = depth < 0;
 
         r.el.style.zIndex = '2';
-        r.el.style.transform = `translate3d(${(p.x - r.layoutCenter.x).toFixed(2)}px, ${(p.y - r.layoutCenter.y).toFixed(2)}px, 0) rotate(${rotDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        r.el.style.transform = `translate3d(${(p.x - r.home.x).toFixed(2)}px, ${(p.y - r.home.y).toFixed(2)}px, 0) rotate(${rotDeg.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
         r.el.style.clipPath = r.behind ? cutOut(r, p, rotDeg, scale, quad) : '';
 
         r.trail.push({ x: pv.x, y: pv.y, t: now, behind: r.behind, scale });
-        // Shed a few glints that drift down, more when it is moving fast.
-        const speed = r.trail.length > 1 ? Math.hypot(pv.x - r.trail[r.trail.length - 2].x, pv.y - r.trail[r.trail.length - 2].y) : 0;
-        if (grow > 0.3 && Math.random() < Math.min(0.5, speed / 40)) {
-          r.glints.push({ x: pv.x + rand(-4, 4), y: pv.y + rand(-4, 4), t: now, size: rand(1.6, 3.4), fall: rand(14, 34), sway: rand(2, 6), phase: rand(0, TAU), behind: r.behind });
+        // Shed dust evenly along the way, a little behind the star.
+        r.travelled += step;
+        while (r.travelled > DUST_EVERY_PX) {
+          r.travelled -= DUST_EVERY_PX;
+          if (grow > 0.15) {
+            r.dust.push({
+              x: pv.x + rand(-5, 5),
+              y: pv.y + rand(-5, 5),
+              t: now,
+              size: rand(1.2, 3.2),
+              fall: rand(22, 48),
+              sway: rand(2, 7),
+              phase: rand(0, TAU),
+              tint: Math.random() < 0.75 ? '240, 252, 255' : '225, 255, 170',
+              behind: r.behind,
+            });
+          }
         }
       }
       r.trail = r.trail.filter((q) => now - q.t < TRAIL_MS);
-      r.glints = r.glints.filter((g) => now - g.t < GLINT_MS);
-      if (u < 1 || r.trail.length || r.glints.length) busy = true;
+      r.dust = r.dust.filter((g) => now - g.t < DUST_MS);
+      if (u < 1 || r.trail.length || r.dust.length) busy = true;
     }
 
-    // Front pieces as they are; behind pieces with the word cut out.
     runs.forEach((r) => {
       drawTrail(r, now, false);
-      drawGlints(r, now, false);
+      drawDust(r, now, false);
     });
     withBehindClip(quad, () =>
       runs.forEach((r) => {
         drawTrail(r, now, true);
-        drawGlints(r, now, true);
+        drawDust(r, now, true);
       })
     );
 
