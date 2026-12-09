@@ -45,7 +45,7 @@ export default function StepPricing({ w }) {
                   />
                 </div>
                 <div>
-                  <span className="mini-lbl">Price</span>
+                  <span className="mini-lbl">Price · suggested ${level.range[0]}–{level.range[1]}</span>
                   <div className="prefix-wrap">
                     <span className="pre">$</span>
                     <input
@@ -53,7 +53,7 @@ export default function StepPricing({ w }) {
                       inputMode="numeric"
                       maxLength={5}
                       value={tier.price}
-                      placeholder="0"
+                      placeholder={String(level.range[0])}
                       onChange={(event) => setTier(i, { price: event.target.value.replace(/\D/g, '') })}
                     />
                   </div>
