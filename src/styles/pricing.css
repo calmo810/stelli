@@ -7,7 +7,7 @@
 .pr-section { padding: 110px 0 20px; }
 .pr-tiers { margin-top: 44px; display: grid; gap: 14px; }
 @media (min-width: 860px) { .pr-tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.pr-tier { position: relative; height: 100%; padding: 30px 28px; border-radius: var(--r-xl); background: #fff; box-shadow: 0 0 0 1px var(--fc-line), var(--shadow-card); display: flex; flex-direction: column; }
+.pr-tier { position: relative; height: 100%; padding: 30px 28px 28px; border-radius: var(--r-xl); background: #fff; box-shadow: 0 0 0 1px var(--fc-line), var(--shadow-card); display: flex; flex-direction: column; }
 .pr-tier--feature { background: var(--st-ink); color: #fff; box-shadow: none; }
 .pr-tier__band { height: 10px; border-radius: 99px; width: 64px; }
 .pr-tier h3 { margin-top: 22px; font-size: 24px; font-weight: 800; letter-spacing: -0.035em; }
@@ -15,17 +15,15 @@
 .pr-tier--feature .pr-tier__len { color: rgba(255,255,255,.62); }
 .pr-tier__price { margin-top: 26px; font-size: 15px; font-weight: 600; color: var(--fc-fg-2); }
 .pr-tier--feature .pr-tier__price { color: rgba(255,255,255,.72); }
-.pr-tier__price b { display: block; margin-top: 2px; font-size: clamp(44px, 4.4vw, 60px); font-weight: 900; letter-spacing: -0.055em; line-height: 1; color: var(--fc-fg); }
+.pr-tier__price b { display: block; margin-top: 2px; font-size: clamp(44px, 4.4vw, 60px); font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; color: var(--fc-fg); white-space: nowrap; }
 .pr-tier--feature .pr-tier__price b { color: var(--fc-lime); }
-.pr-tier p { margin-top: auto; padding-top: 22px; font-size: 14.5px; line-height: 1.5; color: var(--fc-fg-2); }
+/* Right under the price, so every card's rows line up. */
+.pr-tier p { margin-top: 20px; font-size: 14.5px; line-height: 1.5; color: var(--fc-fg-2); }
 .pr-tier--feature p { color: rgba(255,255,255,.72); }
 
-/* The Standard package's senior-photo tag, sitting beside its title. */
-.pr-tier__head { margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.pr-tier__head h3 { margin-top: 0; }
-.pr-tier__tag { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 11px; border: 1px solid rgba(196,248,42,.38); border-radius: 10px; background: rgba(196,248,42,.09); }
-.pr-tier__tag-cat { color: #c4f82a; font-size: 10px; line-height: 1.25; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-.pr-tier__tag-rec { color: #32d8e7; font-size: 9px; line-height: 1.25; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; }
+/* The Standard package's tag: out of the flow, top-right, level with the colored bar,
+   so it never pushes that card's rows down. */
+.pr-tier__tag { position: absolute; top: 24px; right: 28px; padding: 4px 9px; border: 1px solid rgba(196,248,42,.38); border-radius: 99px; background: rgba(196,248,42,.09); color: #c4f82a; font-size: 10px; line-height: 1.2; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
 
 .pr-included { margin-top: 44px; display: grid; gap: 12px; }
 @media (min-width: 720px) { .pr-included { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
