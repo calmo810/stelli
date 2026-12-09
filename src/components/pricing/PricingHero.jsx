@@ -9,8 +9,8 @@ const PROMISES = ['Free to request a quote', 'Pay only when you accept', 'Paymen
 
 const scrollToPay = () => document.getElementById('pr-pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-/** "Shoots start around $80": the typical starting package, worked out from creators' real prices. */
-export default function PricingHero({ start, loading }) {
+/** "Shoots start at $60": the low end of the Quick shoot range. */
+export default function PricingHero({ start }) {
   return (
     <section className="fc-hero pr-hero" aria-labelledby="pr-title">
       <StarField />
@@ -18,9 +18,7 @@ export default function PricingHero({ start, loading }) {
         <Reveal className=""><p className="fc-kicker">Pricing</p></Reveal>
         <Reveal className="" delay={0.08}>
           <h1 id="pr-title" className="fc-display" style={{ marginTop: 18 }}>
-            {start && <>Shoots start around <mark className="pr-sticker">${start}</mark>*</>}
-            {!start && loading && <>Shoots start around…</>}
-            {!start && !loading && <>Every shoot, quoted just for you.</>}
+            Shoots start at <mark className="pr-sticker">${start}</mark>*
           </h1>
         </Reveal>
         <Reveal className="" delay={0.16}>
@@ -37,12 +35,9 @@ export default function PricingHero({ start, loading }) {
               <li key={line}><span className="fc-dot" aria-hidden="true"><Check /></span>{line}</li>
             ))}
           </ul>
-          {start && (
-            <p className="pr-note">
-              *The typical starting package across Stelli creators, before the {FEE_PERCENT} service fee. Your
-              creator's quote is the final price.
-            </p>
-          )}
+          <p className="pr-note">
+            *The low end of a Quick shoot, before the {FEE_PERCENT} service fee. Your creator's quote is the final price.
+          </p>
         </Reveal>
       </div>
     </section>
