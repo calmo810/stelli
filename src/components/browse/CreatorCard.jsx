@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { accentOf, cardImages, cssUrl } from '@/lib/creatorBrowse';
 import { displayNameOf } from '@/lib/creatorProfile';
+import PortraitPop from '@/components/shared/PortraitPop';
 
 const CYCLE_MS = 1700;
 const EASE_OUT = 'cubic-bezier(.2,.7,.2,1)';
@@ -178,10 +179,15 @@ export default function CreatorCard({ creator, index = 0, onOpen }) {
 
         {/* Their face in the corner, so the person behind the work is on the card. */}
         {showFace && (
+          <PortraitPop
+            accent={accent}
+            active={active}
+            className="!absolute left-4 top-[26px] z-[3]"
+            style={{ transform: 'translateZ(40px)' }}
+          >
           <div
-            className="absolute left-4 top-[26px] z-[3] h-[54px] w-[54px] overflow-hidden rounded-full bg-fill-2"
+            className="h-[54px] w-[54px] overflow-hidden rounded-full bg-fill-2"
             style={{
-              transform: 'translateZ(40px)',
               boxShadow: `0 0 0 2.5px hsl(var(--ink)), 0 0 0 4px ${accent}, 0 14px 26px -10px rgba(0,0,0,.85)`,
             }}
           >
@@ -193,6 +199,7 @@ export default function CreatorCard({ creator, index = 0, onOpen }) {
               </div>
             )}
           </div>
+          </PortraitPop>
         )}
 
         {creator?.is_sample && (
