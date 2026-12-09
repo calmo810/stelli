@@ -72,7 +72,7 @@ const CARET = {
   marginLeft: 2,
   verticalAlign: '-.05em',
   background: 'hsl(var(--ink))',
-  animation: 'stelliCaretBlink 1s steps(1) infinite',
+  borderRadius: 1,
 };
 
 // Room kept clear at the top and bottom of the hero: the tab bar's height plus
@@ -183,8 +183,6 @@ export default function HeroVideo() {
       className="relative w-full overflow-hidden bg-ink"
       style={{ height: '100svh' }}
     >
-      <style>{`@keyframes stelliCaretBlink { 50% { opacity: 0 } }`}</style>
-
       <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
         <div className="absolute inset-0 ken-burns">
           <SmoothImage
