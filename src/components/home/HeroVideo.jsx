@@ -35,9 +35,9 @@ const DELETE_MS = 25;
 const GAP_MS = 250;
 const START_MS = 600;
 
-// Phrases the side stars fly in and swirl around once they finish typing.
-// They hold until the stars are home again.
-const ORBIT_PHRASES = new Set(['senior pics by the fountain?']);
+// Phrases the stars fly in and form a constellation around once they finish
+// typing (about one in every three). They hold until the stars are home again.
+const ORBIT_PHRASES = new Set(['senior pics by the fountain?', 'big/little reveal?', 'graduation weekend?', 'your dance recital?']);
 const ORBIT_HOLD_MS = SWIRL_TRIP_MS + 500;
 
 const EMPTY_TYPER = { index: 0, text: '', deleting: false, started: false };

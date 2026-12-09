@@ -538,15 +538,50 @@
 /* The lead star while it swirls around the hero phrase (see starSwirl.js):
    their idle float is held where it is, so nothing snaps at lift-off or
    landing, and its ribbon and dust draw on a canvas just under it. */
-.star-sprinkle { will-change: transform; }
-.star-sprinkle.is-swirling > .chrome-star { animation-play-state: paused; }
-/* The two stars that stay put twinkle while the lead star flies. */
-.star-sprinkle.is-twinkling { animation: starTwinkle var(--twinkle-ms, 1.2s) ease-in-out var(--twinkle-delay, 0s) 2; }
-@keyframes starTwinkle {
-  0%, 100% { transform: scale(1); filter: brightness(1); }
-  45% { transform: scale(1.18); filter: brightness(1.45) drop-shadow(0 0 6px rgba(200, 240, 255, 0.7)); }
+.star-sprinkle {
+  will-change: transform;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.star-swirl-canvas {
+.star-sprinkle .star-parallax {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.star-sprinkle:hover .chrome-star__img {
+  filter: brightness(1.25) drop-shadow(0 0 10px rgba(200, 255, 60, 0.55)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.star-sprinkle.is-swirling { pointer-events: none; }
+.star-sprinkle.is-swirling .chrome-star,
+.star-sprinkle.is-swirling .chrome-star__body,
+.star-sprinkle.is-swirling .chrome-star__img { animation-play-state: paused; }
+.star-sprinkle.is-swirling .chrome-star__img {
+  filter: brightness(1.3) drop-shadow(0 0 12px rgba(200, 245, 255, 0.75)) drop-shadow(0 0 26px rgba(200, 255, 60, 0.35));
+}
+/* A little bounce as each star lands back on its spot. */
+.star-sprinkle.is-landing .chrome-star__img { animation: starLand 650ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes starLand {
+  0% { transform: scale(1.35); filter: brightness(1.6); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+/* Tap or click a star: it spins once and flashes. */
+.star-sprinkle.is-popping .chrome-star__body { animation: starPop 850ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes starPop {
+  0% { transform: rotate(0) scale(1); }
+  35% { transform: rotate(200deg) scale(1.45); filter: brightness(1.7); }
+  100% { transform: rotate(360deg) scale(1); filter: brightness(1); }
+}
+/* The phrase's highlight flashes at the constellation's peak. */
+.is-star-flash { animation: starFlash 650ms ease-out; }
+@keyframes starFlash {
+  0% { box-shadow: 0 0 0 0 hsl(var(--neon-lime) / 0); filter: brightness(1); }
+  25% { box-shadow: 0 0 46px 6px hsl(var(--neon-lime) / 0.55); filter: brightness(1.12); }
+  100% { box-shadow: 0 0 0 0 hsl(var(--neon-lime) / 0); filter: brightness(1); }
+}
+.star-swirl-canvas,
+.star-ambient-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
