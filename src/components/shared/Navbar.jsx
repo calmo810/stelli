@@ -8,19 +8,11 @@ import { Btn, IconBtn } from '@/components/system';
 import useCurrentUser from '@/hooks/useCurrentUser';
 
 const LINKS = [
-  { to: '/', label: 'Home', end: true },
   { to: '/creators', label: 'Browse creators' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/for-creators', label: 'For creators' },
   { to: '/faq', label: 'FAQ' },
 ];
-
-// Laptop-only versions of the bar's two account buttons: a plain bold text
-// link and a big lime pill, like the links in the middle.
-const TEXT_LINK =
-  'hidden lg:inline-flex min-h-[40px] items-center whitespace-nowrap px-2 mr-1 xl:mr-3 text-[15px] font-semibold text-white transition-opacity hover:opacity-70';
-const PILL =
-  'hidden lg:inline-flex h-12 items-center whitespace-nowrap rounded-full px-5 xl:px-7 mr-1 text-[15px] font-bold bg-neon-lime text-ink transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_28px_-12px_hsl(var(--neon-lime)/0.65)]';
 
 // inFlow: the bar scrolls away with the page instead of hovering over it. App
 // screens (the creator workspace) use this so nothing is ever covered by it.
@@ -73,23 +65,20 @@ export default function Navbar({ inFlow = false }) {
           borderBottom: solid ? '1px solid var(--line)' : '1px solid transparent',
         }}
       >
-        {/* On laptops the bar is three columns, so the links sit at the true
-            center whatever the width of the logo or the buttons. */}
-        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 md:px-8 lg:grid lg:h-20 lg:grid-cols-[1fr_auto_1fr] lg:px-12">
-          <Link to="/" aria-label="Stelli home" className="shrink-0 justify-self-start rounded-lg">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-4 px-4 md:px-8">
+          <Link to="/" aria-label="Stelli home" className="shrink-0 rounded-lg">
             <StelliWordmark />
           </Link>
 
           {/* With room to spare, the main doors sit in the bar itself. */}
-          <nav aria-label="Primary" className="hidden items-center gap-5 lg:flex xl:gap-10">
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
             {LINKS.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
-                end={link.end}
                 className={({ isActive }) =>
-                  `inline-flex min-h-[40px] items-center whitespace-nowrap text-[15px] transition-colors duration-200 [text-shadow:0_1px_12px_hsl(var(--ink)/0.6)] ${
-                    isActive ? 'font-semibold text-neon-lime' : 'font-medium text-white/70 hover:text-white'
+                  `inline-flex min-h-[40px] items-center px-4 text-[14px] font-semibold transition-colors ${
+                    isActive ? 'text-neon-lime' : 'text-fg-2 hover:text-fg'
                   }`
                 }
               >
@@ -98,7 +87,7 @@ export default function Navbar({ inFlow = false }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 justify-self-end">
+          <div className="flex items-center gap-2">
             {user ? (
               <>
                 {/* Founders only: the admin page has no other way in. */}
@@ -110,33 +99,21 @@ export default function Navbar({ inFlow = false }) {
                 <IconBtn to="/account-settings" label="Account" title="Account">
                   <CircleUser />
                 </IconBtn>
-                <Btn to="/messages" variant="ghost" size="sm" className="hidden md:inline-flex lg:hidden">
+                <Btn to="/messages" variant="ghost" size="sm" className="hidden md:inline-flex">
                   Messages
                 </Btn>
-                <Btn to="/portal" variant="lime" size="sm" className="hidden md:inline-flex lg:hidden">
+                <Btn to="/portal" variant="lime" size="sm" className="hidden md:inline-flex">
                   Your portal
                 </Btn>
-                <Link to="/messages" className={TEXT_LINK}>
-                  Messages
-                </Link>
-                <Link to="/portal" className={PILL}>
-                  Your portal
-                </Link>
               </>
             ) : (
               <>
-                <Btn to="/login" variant="ghost" size="sm" className="hidden md:inline-flex lg:hidden">
+                <Btn to="/login" variant="ghost" size="sm" className="hidden md:inline-flex">
                   Log in
                 </Btn>
-                <Btn to="/register" variant="lime" size="sm" className="hidden md:inline-flex lg:hidden">
+                <Btn to="/register" variant="lime" size="sm" className="hidden md:inline-flex">
                   Sign up
                 </Btn>
-                <Link to="/login" className={TEXT_LINK}>
-                  Log in
-                </Link>
-                <Link to="/register" className={PILL}>
-                  Sign up
-                </Link>
               </>
             )}
             <IconBtn label="Open menu" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen(true)}>
