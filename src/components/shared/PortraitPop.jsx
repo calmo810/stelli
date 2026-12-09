@@ -16,7 +16,7 @@ const TAP_HOLD_MS = 1400;
  * Wrap the existing round photo (it keeps its own size and rings). Pass
  * `active` to light it up from outside too, such as when its card is hovered.
  */
-export default function PortraitPop({ children, accent, active = false, className = '', style }) {
+export default function PortraitPop({ children, accent = undefined, active = false, className = '', style = undefined }) {
   const ref = useRef(null);
   const timer = useRef(0);
   const [tapped, setTapped] = useState(false);
