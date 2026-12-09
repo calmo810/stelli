@@ -715,3 +715,59 @@
   border-radius: 50%;
   background: currentColor;
 }
+
+/* The chrome-star orbit behind a dark section (see src/lib/chromeOrbit.js).
+   The script sets --orbit-x, --orbit-y and --orbit-star on resize, and the
+   big star drifts a few pixels with the pointer through --orbit-par-x/y. */
+.chrome-orbit { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.chrome-orbit__field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Placed and sized by the script to the box around the stars. */
+.chrome-orbit__canvas { position: absolute; display: block; }
+.chrome-orbit__canvas--front { z-index: 2; }
+.chrome-orbit__center {
+  position: absolute;
+  z-index: 1;
+  left: var(--orbit-x, 70%);
+  top: var(--orbit-y, 45%);
+  transform: translate(-50%, -50%) translate3d(var(--orbit-par-x, 0px), var(--orbit-par-y, 0px), 0);
+  will-change: transform, opacity;
+}
+/* The big star's float and tilt come from the script (layered waves, so it
+   never eases to a stop the way keyframes do); its light sweep stays CSS. */
+.chrome-orbit__center .chrome-star,
+.chrome-orbit__center .chrome-star__body { animation: none; }
+.chrome-orbit__center .chrome-star__img {
+  filter: drop-shadow(0 0 16px rgba(190, 240, 255, 0.32)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
+  animation: none;
+}
+/* The big star's glow breathes on its own layer: animating opacity is cheap,
+   animating a drop-shadow filter re-renders the star every frame. */
+.chrome-orbit__center::before {
+  content: '';
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(190, 240, 255, 0.32), rgba(190, 240, 255, 0.1) 50%, transparent 72%);
+  animation: chromeOrbitBreathe 7s ease-in-out infinite;
+  pointer-events: none;
+}
+.chrome-orbit__nebula {
+  position: absolute;
+  left: var(--orbit-x, 70%);
+  top: var(--orbit-y, 45%);
+  width: calc(var(--orbit-star, 140px) * 5.2);
+  height: calc(var(--orbit-star, 140px) * 3.4);
+  transform: translate(-50%, -50%) rotate(-8deg);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(150, 190, 255, 0.16), rgba(90, 120, 230, 0.07) 45%, transparent 75%),
+    radial-gradient(closest-side at 58% 46%, rgba(113, 228, 244, 0.06), transparent 70%);
+  filter: blur(6px);
+}
+@keyframes chromeOrbitBreathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-orbit__center::before { animation: none; opacity: 0.8; }
+}
