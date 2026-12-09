@@ -9,6 +9,8 @@ import WhatsNewCard from '@/components/creator/workspace/WhatsNewCard';
 import whatsNew from '@/lib/creatorDigest';
 import { profilePath } from '@/lib/creatorProfile';
 import { money, timeLabel } from '@/lib/format';
+import useIsDesktop from '@/hooks/useIsDesktop';
+import CreatorOverviewPhone from './CreatorOverviewPhone';
 
 const dateKey = (date) => format(date, 'yyyy-MM-dd');
 const EASE = [0.22, 1, 0.36, 1];
@@ -42,11 +44,16 @@ function pageStatus(profile) {
   return { tone: 'lime', pill: 'Live', note: null };
 }
 
+/** Laptops get the redesigned Today; phones and tablets keep their original layout. */
+export default function CreatorOverview() {
+  return useIsDesktop() ? <CreatorOverviewDesktop /> : <CreatorOverviewPhone />;
+}
+
 /**
- * Today: one page that reads top to bottom. The greeting and your numbers,
+ * Today on a laptop: one page that reads top to bottom. The greeting and your numbers,
  * then what needs you, your next shoot, and the week ahead.
  */
-export default function CreatorOverview() {
+function CreatorOverviewDesktop() {
   /** @type {any} */
   const data = useOutletContext();
   const { myProfile, bookings, steps, upcomingShoots, metrics, money: totals } = data;

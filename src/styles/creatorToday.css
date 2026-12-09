@@ -1,6 +1,8 @@
 /*
- * Creator portal: Today, the three-door rail, and the Work header.
- * Loaded last of the creator sheets, so these rules win.
+ * Creator portal on a laptop: Today, the three-door rail, and the Work header.
+ * Loaded last of the creator sheets, so these rules win. Phones and tablets
+ * keep their original layout (CreatorOverviewPhone and the older sheets);
+ * the `ct-*` Today only renders at 1024px and up.
  *
  * Today is a normal page that scrolls. It reads top to bottom:
  * greeting + page state → numbers → Needs you / Next shoot → This week → What's new.
@@ -52,35 +54,6 @@
 }
 
 .arch-workspace .wk-rail-btn.is-on .wk-rail-n {
-  background: var(--st-ink);
-  color: var(--st-lime);
-}
-
-/* --------------------------------------------------------------- phone bar */
-
-.wk-tabbar {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  left: max(12px, calc(50% - 180px));
-  right: max(12px, calc(50% - 180px));
-  border: 0;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 26px 54px -24px rgba(0, 0, 0, 0.95);
-}
-
-.wk-tabbar .wk-tab {
-  font-size: 11px;
-}
-
-.wk-tabbar .wk-tab.is-on {
-  background: var(--st-lime);
-  color: var(--st-ink);
-}
-
-.wk-tabbar .wk-tab-badge {
-  background: var(--st-lime);
-  color: var(--st-ink);
-}
-
-.wk-tabbar .wk-tab.is-on .wk-tab-badge {
   background: var(--st-ink);
   color: var(--st-lime);
 }
@@ -773,121 +746,37 @@
   line-height: 1.55;
 }
 
-/* --------------------------------------------- Calendar inside Work */
+/* --------------------------------------------- Work on a laptop
+   Phones keep their original look, so these only apply with the rail. */
 
-.arch-tab--calendar > .calendar-export {
-  background: #fff;
-}
+@media (min-width: 1024px) {
+  /* --------------------------------------------- Calendar inside Work */
 
-/* --------------------------------------------- counts in the Work switches */
-
-.arch-tab .wk-seg-n {
-  display: inline-grid;
-  min-width: 20px;
-  height: 20px;
-  margin-left: 6px;
-  padding: 0 6px;
-  place-items: center;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  color: inherit;
-  font-size: 11px;
-  font-weight: 800;
-  opacity: 1;
-}
-
-.arch-tab .wk-seg-btn.is-on .wk-seg-n {
-  background: var(--st-ink);
-  color: var(--st-lime);
-}
-
-/* ------------------------------------------------------------- phone */
-
-@media (max-width: 1023px) {
-  /* One column, with the next shoot first. */
-  .ct-grid { grid-template-columns: minmax(0, 1fr); }
-  .ct-col { display: contents; }
-  .ct-next { order: 1; }
-  .ct-needs { order: 2; }
-  .ct-week { order: 3; }
-  .ct-news { order: 4; }
-}
-
-@media (max-width: 759px) {
-  .arch-tab.ct {
-    padding: 22px 16px 18px;
-    border-radius: 28px;
+  .arch-tab--calendar > .calendar-export {
+    background: #fff;
   }
 
-  .ct-head {
-    gap: 6px;
+  /* --------------------------------------------- counts in the Work switches */
+
+  .arch-tab .wk-seg-n {
+    display: inline-grid;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    padding: 0 6px;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    opacity: 1;
   }
 
-  .ct-hello {
-    font-size: clamp(40px, 12vw, 52px);
+  .arch-tab .wk-seg-btn.is-on .wk-seg-n {
+    background: var(--st-ink);
+    color: var(--st-lime);
   }
-
-  .ct-summary {
-    font-size: 15.5px;
-  }
-
-  .ct-stars {
-    width: 76px;
-    height: 64px;
-  }
-
-  .ct-stars .ct-stars__big { --star-size: 52px !important; right: 0; top: 0; }
-  .ct-stars .ct-stars__small { --star-size: 22px !important; left: 0; top: 40px; }
-  .ct-stars .ct-stars__tiny { display: none; }
-
-  .ct-head__side {
-    position: absolute;
-    top: 0;
-    right: 0;
-  }
-
-  .ct-note {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px;
-  }
-
-  .ct-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 18px;
-    margin-top: 20px;
-    padding: 18px 0;
-  }
-
-  .ct-stats > div + div { padding-left: 0; border-left: 0; }
-  .ct-stats > div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
-  .ct-stats dd { font-size: 28px; }
-  .ct-stats__link { grid-column: 1 / -1; justify-self: start; min-height: 34px; margin-left: -2px; }
-
-  .ct-grid { gap: 12px; margin-top: 18px; }
-
-  .ct-card,
-  .ct-week {
-    padding: 18px;
-    border-radius: 22px;
-  }
-
-  .ct-days { gap: 3px; }
-  .ct-days b { font-size: 18px; }
-  .ct-days span { font-size: 9px; letter-spacing: 0.02em; }
-  .ct-days button { padding: 9px 0 13px; border-radius: 13px; }
-
-  .ct-needs__action { padding: 0 11px; }
-  .ct-needs__copy strong {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
-    line-height: 1.25;
-  }
-  .ct-agenda__item { gap: 12px; }
-  .ct-agenda__time { min-width: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
