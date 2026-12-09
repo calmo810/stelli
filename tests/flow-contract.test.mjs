@@ -23,10 +23,11 @@ test('K5: the agreement lists the shoot, each add-on and the totals on their own
   assert.equal(contract.creator_net, 129);
 
   const text = contract.contract_text;
-  assert.match(text, /Shoot: \$100/);
-  assert.match(text, /Add-on, Rush delivery: \$50/);
-  assert.match(text, /Creator's price: \$150/);
+  // All-in, the way the client saw it: $100 is $114, $50 is $57.
+  assert.match(text, /Shoot: \$114/);
+  assert.match(text, /Add-on, Rush delivery: \$57/);
   assert.match(text, /Total charged to the Client: \$171/);
+  assert.match(text, /service fee of \$21, on the Creator's price of \$150/);
   assert.doesNotMatch(text, /Extra hour/, 'an add-on that was not picked is not in the agreement');
 
   // What the agreement says is what Checkout charges.
@@ -47,11 +48,11 @@ test('K5: a new accepted quote gets a new agreement; the old one is kept but ret
   assert.equal(old.status, 'superseded');
   assert.equal(old.total_paid, 342, 'the old agreement is not rewritten');
   assert.equal(current.status, 'active');
-  assert.equal(current.total_paid, 256.5);
+  assert.equal(current.total_paid, 257); // $228 + $29, all-in
   assert.equal((await w.booking()).contract_id, current.id);
 
   const checkout = await w.checkout();
-  assert.equal(checkout.data.total, 256.5);
+  assert.equal(checkout.data.total, 257);
 });
 
 test('K5: sending a new quote retires the agreement and both acceptances', async () => {

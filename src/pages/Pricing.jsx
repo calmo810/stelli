@@ -10,7 +10,7 @@ import PricingCloser from '@/components/pricing/PricingCloser';
 import '@/styles/forCreators.css';
 import '@/styles/pricing.css';
 
-/** What a shoot costs on Stelli: the price range for each package, and the checkout math. */
+/** What a shoot costs on Stelli: the all-in price range for each package, and what you pay. */
 export default function Pricing() {
   const guide = priceGuide();
 
@@ -19,7 +19,7 @@ export default function Pricing() {
       <div className="fc-sheet">
         <PricingHero start={guide.start} />
         <TierCards tiers={guide.tiers} />
-        <WhatYouPay start={guide.start} />
+        <WhatYouPay start={guide.tiers[1].range[0]} />
         <Included />
         <CancelPolicy />
         <PricingFaq />

@@ -4,8 +4,8 @@ import Reveal from '@/components/shared/Reveal';
 
 // From the cancellation table in the Terms (section 9), the client's side.
 const ROWS = [
-  ['72 hours or more before the shoot', 'Full refund, service fee included'],
-  ['48 to 72 hours before', 'Half the price and half the fee'],
+  ['72 hours or more before the shoot', 'Full refund of everything you paid'],
+  ['48 to 72 hours before', 'Half of what you paid'],
   ['Under 48 hours, or a no-show', 'No refund'],
 ];
 

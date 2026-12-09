@@ -1,7 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import Reveal from '@/components/shared/Reveal';
-import { FEE_PERCENT } from '@/components/forCreators/constants';
 
 const ITEMS = [
   {
@@ -13,8 +12,8 @@ const ITEMS = [
     a: "No. Requesting a date and getting a quote is free. You're only charged when you accept a quote.",
   },
   {
-    q: 'What is the service fee?',
-    a: `A ${FEE_PERCENT} Stelli fee on your creator's price, including any add-ons. It's shown before you pay. Tips have no fee.`,
+    q: 'Are there any fees on top?',
+    a: "No. Every price you see on Stelli is all-in, Stelli's service fee included, add-ons too. What your quote says is what you pay, plus tax where it applies. Tips are optional.",
   },
   {
     q: 'Where does my money go?',

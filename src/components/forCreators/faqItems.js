@@ -13,7 +13,7 @@ export const FAQ_ITEMS = [
   {
     q: 'What does Stelli cost me?',
     a: [
-      `A ${FEE_PERCENT} platform fee on your agreed price, including any add-ons the client buys, taken from your payout. On a $100 shoot, the client pays ${money(clientTotal(100))} and you receive ${money(creatorPayout(100))}. Tips are passed to you without Stelli's fee.`,
+      `A ${FEE_PERCENT} platform fee on your agreed price, including any add-ons the client buys, taken from your payout. Clients see all-in prices with their own service fee inside, so on a $100 shoot the client sees and pays ${money(clientTotal(100))} and you receive ${money(creatorPayout(100))}. Tips are passed to you without Stelli's fee.`,
     ],
   },
   {

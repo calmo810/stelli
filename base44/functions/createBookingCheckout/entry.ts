@@ -125,32 +125,27 @@ export default async function (req) {
     body.set('cancel_url', `${base}/messages/${bookingId}?payment=cancelled`);
     body.set('customer_email', booking.client_email || '');
 
-    // The shoot itself.
+    // The shoot itself, at its all-in price: Stelli's fee is already inside it,
+    // so there is no separate fee line.
     body.set('line_items[0][quantity]', '1');
     body.set('line_items[0][price_data][currency]', 'usd');
-    body.set('line_items[0][price_data][unit_amount]', String(breakdown.baseCents));
+    body.set('line_items[0][price_data][unit_amount]', String(breakdown.baseClientCents));
     body.set('line_items[0][price_data][product_data][name]', BOOKING_LABEL);
     body.set(
       'line_items[0][price_data][product_data][description]',
       `${String(eventLabel).slice(0, 200)} on ${booking.event_date || 'TBC'}`
     );
 
-    // Every add-on the client ticked, on its own line.
+    // Every add-on the client ticked, on its own line, also all-in. The lines
+    // add up to exactly breakdown.clientTotalCents, which the webhook checks
+    // against the charge.
     breakdown.addOns.forEach((addOn, index) => {
       const i = index + 1;
       body.set(`line_items[${i}][quantity]`, '1');
       body.set(`line_items[${i}][price_data][currency]`, 'usd');
-      body.set(`line_items[${i}][price_data][unit_amount]`, String(addOn.cents));
+      body.set(`line_items[${i}][price_data][unit_amount]`, String(addOn.clientCents));
       body.set(`line_items[${i}][price_data][product_data][name]`, addOn.name);
     });
-
-    // Stelli's service fee, shown on its own line. The lines add up to exactly
-    // breakdown.clientTotalCents, which the webhook checks against the charge.
-    const feeIndex = breakdown.addOns.length + 1;
-    body.set(`line_items[${feeIndex}][quantity]`, '1');
-    body.set(`line_items[${feeIndex}][price_data][currency]`, 'usd');
-    body.set(`line_items[${feeIndex}][price_data][unit_amount]`, String(breakdown.clientFeeCents));
-    body.set(`line_items[${feeIndex}][price_data][product_data][name]`, 'Stelli service fee');
 
     // Every paid booking gets a Stripe invoice and receipt.
     body.set('invoice_creation[enabled]', 'true');
