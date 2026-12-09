@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { accentOf, cardImages, cssUrl } from '@/lib/creatorBrowse';
-import { displayNameOf } from '@/lib/creatorProfile';
+import { displayNameOf, profilePath } from '@/lib/creatorProfile';
 import PortraitPop from '@/components/shared/PortraitPop';
 
 const CYCLE_MS = 1700;
@@ -16,7 +17,10 @@ function prefersReducedMotion() {
 
 /**
  * One creator, one 4/5 window. Hovering (or focusing) lights it up: the gallery
- * starts moving, the spots slide in and the card leans toward the cursor.
+ * starts moving and the card leans toward the cursor.
+ *
+ * The card itself is a link to the creator's full profile. The "Quick look"
+ * pill beside it opens the quick view sheet without leaving the grid.
  */
 export default function CreatorCard({ creator, index = 0, onOpen }) {
   const [inView, setInView] = useState(false);
@@ -91,27 +95,19 @@ export default function CreatorCard({ creator, index = 0, onOpen }) {
     });
   };
 
-  const open = () => onOpen(creator);
-
   return (
     <article
       ref={cardRef}
-      role="button"
-      tabIndex={0}
-      aria-label={`${name}. Open quick view`}
-      onClick={open}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          open();
-        }
-      }}
+      aria-label={name}
       onPointerEnter={(event) => event.pointerType === 'mouse' && activate()}
       onPointerLeave={deactivate}
       onPointerMove={onPointerMove}
       onFocus={activate}
-      onBlur={deactivate}
-      className={`relative aspect-[4/5] cursor-pointer rounded-[22px] outline-offset-4 transition-[opacity,transform] duration-700 ${
+      onBlur={(event) => {
+        /* Moving focus between the card link and Quick look keeps it lit. */
+        if (!event.currentTarget.contains(event.relatedTarget)) deactivate();
+      }}
+      className={`relative aspect-[4/5] rounded-[22px] transition-[opacity,transform] duration-700 ${
         inView ? 'translate-y-0 opacity-100' : 'translate-y-[34px] opacity-0'
       }`}
       style={{
@@ -132,6 +128,12 @@ export default function CreatorCard({ creator, index = 0, onOpen }) {
             : 'inset 0 1px 0 var(--line), inset 0 0 0 1px var(--line), 0 18px 38px -24px rgba(0,0,0,.7)',
         }}
       >
+        <Link
+          to={profilePath(creator)}
+          aria-label={`${name}, see full profile`}
+          className="absolute inset-0 block rounded-[22px] outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--acc)]"
+          style={{ transformStyle: 'preserve-3d' }}
+        >
         {/* Photos sit in their own rounded mask so the zoom can't poke past the
             corners, while the card's glow outside stays visible. */}
         <div className="absolute inset-0 overflow-hidden rounded-[22px]" style={{ clipPath: 'inset(0 round 22px)' }}>
@@ -202,31 +204,29 @@ export default function CreatorCard({ creator, index = 0, onOpen }) {
           </PortraitPop>
         )}
 
-        {creator?.is_sample && (
-          <div className="absolute right-4 top-[26px] z-[3] st-kicker text-fg-3">
-            Sample
-          </div>
-        )}
-
         <div className="absolute bottom-5 left-5 right-5 z-[3]" style={{ transform: 'translateZ(30px)' }}>
-          <div className="flex min-h-[40px] items-end gap-3.5">
-            <span
-              className="min-w-0 flex-1 break-words font-display font-medium leading-[.98] tracking-[-0.018em] text-fg"
-              style={{ fontSize: 'clamp(18px, 5.2vw, 28px)', wordSpacing: '0.045em' }}
-            >
-              {name}
-            </span>
-            <span
-              aria-hidden="true"
-              className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition-[transform,opacity] duration-450 ${
-                active ? 'rotate-0 scale-100 opacity-100' : '-rotate-45 scale-[.6] opacity-0'
-              } [@media(hover:none)]:rotate-0 [@media(hover:none)]:scale-100 [@media(hover:none)]:opacity-100`}
-              style={{ background: accent, color: 'hsl(var(--ink))' }}
-            >
-              <ArrowRight className="h-[17px] w-[17px]" />
-            </span>
-          </div>
+          {creator?.is_sample && <p className="st-kicker mb-1.5 text-fg-3">Sample</p>}
+          <span
+            className="block min-w-0 break-words font-display font-medium leading-[.98] tracking-[-0.018em] text-fg"
+            style={{ fontSize: 'clamp(18px, 5.2vw, 28px)', wordSpacing: '0.045em' }}
+          >
+            {name}
+          </span>
         </div>
+        </Link>
+
+        {/* Quick look sits beside the link, not inside it, so it can open the sheet. */}
+        <button
+          type="button"
+          onClick={() => onOpen(creator)}
+          aria-label={`Quick look at ${name}`}
+          aria-haspopup="dialog"
+          className="absolute right-4 top-[26px] z-[4] inline-flex h-9 items-center gap-1.5 rounded-full border border-line-2 bg-ink/60 px-3 text-[12.5px] font-semibold text-fg backdrop-blur-[10px] transition-[background-color,color,border-color] duration-300 hover:border-transparent hover:bg-[var(--acc)] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acc)]"
+          style={{ transform: 'translateZ(40px)' }}
+        >
+          <Eye className="h-[15px] w-[15px]" aria-hidden="true" />
+          Quick look
+        </button>
       </div>
     </article>
   );
