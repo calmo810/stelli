@@ -1,28 +1,27 @@
 import React, { useState } from 'react';
 import Reveal from '@/components/shared/Reveal';
-import { clientTotal, serviceFee } from '@/lib/threadPricing';
-import { FEE_PERCENT, money } from '@/components/forCreators/constants';
+import { money } from '@/components/forCreators/constants';
 
 const MIN = 25;
 const MAX = 500;
 
-/** The checkout math, out in the open: creator's price, the service fee, the total. Same math as checkout. */
+/** All-in pricing, out in the open: the price in your quote is what you pay. Nothing is added at checkout. */
 export default function WhatYouPay({ start }) {
   const [picked, setPicked] = useState(null);
   const price = picked ?? start ?? 100;
   const pct = ((price - MIN) / (MAX - MIN)) * 100;
   const tiles = [
-    { label: "Creator's price", value: price, note: 'What your creator quotes' },
-    { label: `Service fee (${FEE_PERCENT})`, value: serviceFee(price), note: 'Shown before you pay' },
-    { label: 'You pay', value: clientTotal(price), note: 'Held until your photos land', you: true },
+    { label: 'Your quote', value: price, note: 'Everything included' },
+    { label: 'Added at checkout', value: 0, note: 'No service fee line' },
+    { label: 'You pay', value: price, note: 'Held until your photos land', you: true },
   ];
 
   return (
     <section id="pr-pay" className="pr-section" aria-labelledby="pr-pay-title">
       <div className="fc-wrap">
         <div className="fc-shead">
-          <Reveal className=""><h2 id="pr-pay-title" className="fc-h2"><span>One price, one fee.</span><span className="fc-quiet">No surprises at checkout.</span></h2></Reveal>
-          <Reveal className="" delay={0.08}><p className="fc-body">You pay your creator's price plus a {FEE_PERCENT} Stelli service fee, including on any add-ons. Tips are optional and carry no fee.</p></Reveal>
+          <Reveal className=""><h2 id="pr-pay-title" className="fc-h2"><span>One price.</span><span className="fc-quiet">Nothing added at checkout.</span></h2></Reveal>
+          <Reveal className="" delay={0.08}><p className="fc-body">The price you see already includes Stelli's booking protection and support. Tips are optional and carry no fee.</p></Reveal>
         </div>
         <Reveal className="fc-calc">
           <div>

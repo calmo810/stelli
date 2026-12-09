@@ -7,14 +7,14 @@ const COPY = {
   high: { band: 'var(--fc-magenta)', line: 'As many spots and outfits as you want, about 50 edited photos. Made for group shoots, senior photos with your friends, simpler and better.' },
 };
 
-/** The three package levels creators offer, with Stelli's price range for each. */
+/** The three package levels creators offer, with Stelli's all-in price range for each. */
 export default function TierCards({ tiers }) {
   return (
     <section className="pr-section" aria-labelledby="pr-tiers-title">
       <div className="fc-wrap">
         <div className="fc-shead">
           <Reveal className=""><h2 id="pr-tiers-title" className="fc-h2"><span>Three kinds of package.</span><span className="fc-quiet">Each creator names their own.</span></h2></Reveal>
-          <Reveal className="" delay={0.08}><p className="fc-body">Creators offer up to three packages. Here's the usual range for each, before the service fee. Your creator's quote is the final price.</p></Reveal>
+          <Reveal className="" delay={0.08}><p className="fc-body">Creators offer up to three packages. Here's the usual range for each, all in. The price in your quote is exactly what you pay.</p></Reveal>
         </div>
         <ul className="pr-tiers">
           {tiers.map((tier, i) => (

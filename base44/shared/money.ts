@@ -2,8 +2,12 @@
  * Every amount on a booking, worked out in one place.
  *
  * The rule: one subtotal — the accepted quote plus the add-ons the client
- * picked — feeds everything else. The client pays the subtotal plus 14%. The
- * creator receives the subtotal minus 14%.
+ * picked — feeds everything else. The creator receives the subtotal minus 14%.
+ *
+ * Clients see all-in prices: every price a creator sets is shown to the client
+ * with Stelli's 14% already inside it, rounded to the nearest whole dollar
+ * ($100 becomes $114). There is no separate fee line. The client pays the sum
+ * of those all-in prices, so what they see line by line is what they pay.
  *
  * All arithmetic is done in whole cents, so nothing drifts by a penny between
  * the quote card, the Checkout line items, the stored fee and the payout.
@@ -46,9 +50,30 @@ export function isWholeCents(amount) {
   return Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
 }
 
-/** What the client is charged on top of the subtotal, in cents. */
+/**
+ * What the client sees and pays for a price the creator set, in cents: the
+ * price plus 14%, to the nearest whole dollar. Never less than the creator's
+ * price, so Stelli's share can't go below zero on a tiny add-on.
+ */
+export function clientPriceCents(creatorCents) {
+  const cents = Math.round(Number(creatorCents) || 0);
+  if (cents <= 0) return 0;
+  const nearest = Math.round((cents * (10000 + FEE_BPS)) / 1_000_000) * 100;
+  return Math.max(nearest, Math.ceil(cents / 100) * 100);
+}
+
+/** Stelli's client-side share of an all-in price, in cents. */
 export function clientFeeCents(subtotalCents) {
-  return Math.round((subtotalCents * FEE_BPS) / 10000);
+  return clientPriceCents(subtotalCents) - Math.round(Number(subtotalCents) || 0);
+}
+
+/**
+ * What the client was charged before all-in prices (Dec 2026): the subtotal
+ * plus exactly 14%, to the cent. Only used so a checkout page opened before
+ * the switch still matches when it is paid.
+ */
+export function legacyClientTotalCents(subtotalCents) {
+  return subtotalCents + Math.round((subtotalCents * FEE_BPS) / 10000);
 }
 
 /** What the creator receives once the hold is released, in cents. */
@@ -100,25 +125,31 @@ export function pickOfferedAddOns(offered, wanted) {
  */
 export function bookingBreakdown(quoteAmount, pickedAddOns) {
   const baseCents = toCents(quoteAmount);
-  const addOns = cleanAddOns(pickedAddOns).map((addOn) => ({
-    name: addOn.name,
-    cents: toCents(addOn.price),
-  }));
+  const addOns = cleanAddOns(pickedAddOns).map((addOn) => {
+    const cents = toCents(addOn.price);
+    return { name: addOn.name, cents, clientCents: clientPriceCents(cents) };
+  });
   const addOnCents = addOns.reduce((sum, addOn) => sum + addOn.cents, 0);
   const subtotalCents = baseCents + addOnCents;
-  const feeCents = clientFeeCents(subtotalCents);
+  const baseClientCents = clientPriceCents(baseCents);
+  // The sum of the all-in lines, so the lines always add up to the charge.
+  const clientTotalCents = addOns.reduce((sum, addOn) => sum + addOn.clientCents, baseClientCents);
   const payoutCents = creatorPayoutCents(subtotalCents);
 
   return {
     baseCents,
+    /** The shoot as the client sees it, fee included. */
+    baseClientCents,
     addOns,
     addOnCents,
     /** The creator's price: quote plus picked add-ons. */
     subtotalCents,
-    /** Stelli's fee on the client side, added on top. */
-    clientFeeCents: feeCents,
+    /** Stelli's share on the client side, already inside the all-in prices. */
+    clientFeeCents: clientTotalCents - subtotalCents,
     /** What Checkout charges before tax. */
-    clientTotalCents: subtotalCents + feeCents,
+    clientTotalCents,
+    /** The pre-all-in total, accepted only for checkout pages opened before the switch. */
+    legacyClientTotalCents: legacyClientTotalCents(subtotalCents),
     /** Stelli's fee on the creator side, taken out of the subtotal. */
     creatorFeeCents: subtotalCents - payoutCents,
     /** What the creator is transferred. */
@@ -160,7 +191,9 @@ export function addOnsProblem(addOns) {
  * tax). Tax is collected on top and is not part of the comparison.
  */
 export function chargeMatches(breakdown, chargedBeforeTaxCents) {
-  return Number(chargedBeforeTaxCents) === breakdown.clientTotalCents;
+  const charged = Number(chargedBeforeTaxCents);
+  // A checkout page opened before all-in prices charges the old total.
+  return charged === breakdown.clientTotalCents || charged === breakdown.legacyClientTotalCents;
 }
 
 /**

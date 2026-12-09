@@ -15,10 +15,11 @@ export function addBusinessDays(dateString, days) {
 }
 
 /**
- * The agreement text. Prices are itemised: the shoot, each add-on on its own
- * line, the creator's price they add up to, Stelli's fee, and what the client
- * is charged. Every number comes from the same breakdown Checkout uses, so the
- * agreement and the payment can't disagree.
+ * The agreement text. Prices are itemised the way the client saw them: the
+ * shoot and each add-on at their all-in price, and what the client is charged.
+ * Stelli's share inside that total and the creator's net are stated after it.
+ * Every number comes from the same breakdown Checkout uses, so the agreement
+ * and the payment can't disagree.
  */
 export function buildContractText({ booking, creatorName, breakdown, includedEdits, legalNamePending = false }) {
   const uneditedDeadline = addBusinessDays(booking.event_date, 3) || 'Pending shoot date';
@@ -26,11 +27,10 @@ export function buildContractText({ booking, creatorName, breakdown, includedEdi
   const cents = (value) => money(fromCents(value));
 
   const priceLines = [
-    `Shoot: ${cents(breakdown.baseCents)}`,
-    ...breakdown.addOns.map((addOn) => `Add-on, ${addOn.name}: ${cents(addOn.cents)}`),
-    `Creator's price: ${cents(breakdown.subtotalCents)}`,
-    `Stelli service fee (14%): ${cents(breakdown.clientFeeCents)}`,
+    `Shoot: ${cents(breakdown.baseClientCents)}`,
+    ...breakdown.addOns.map((addOn) => `Add-on, ${addOn.name}: ${cents(addOn.clientCents)}`),
     `Total charged to the Client: ${cents(breakdown.clientTotalCents)}, plus any tax shown at checkout`,
+    `Prices above are all-in. They include Stelli's client service fee of ${cents(breakdown.clientFeeCents)}, on the Creator's price of ${cents(breakdown.subtotalCents)}.`,
     `The Creator receives ${cents(breakdown.creatorPayoutCents)} after Stelli's 14% platform fee.`,
   ];
 

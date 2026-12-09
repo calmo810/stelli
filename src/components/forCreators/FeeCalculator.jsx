@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import Reveal from '@/components/shared/Reveal';
-import { clientTotal, creatorPayout, serviceFee } from '@/lib/threadPricing';
+import { clientTotal, creatorPayout } from '@/lib/threadPricing';
 import { FEE_PERCENT, money } from './constants';
 
 const MIN = 50;
 const MAX = 1000;
 
-/** Drag a price, see what the client pays and what lands with you. Same math as checkout. */
+/** Drag a price, see the all-in price the client sees and what lands with you. Same math as checkout. */
 export default function FeeCalculator() {
   const [price, setPrice] = useState(250);
   const pct = ((price - MIN) / (MAX - MIN)) * 100;
   const tiles = [
-    { label: 'Client pays', value: clientTotal(price), note: `Your price plus their ${FEE_PERCENT} service fee` },
-    { label: 'Stelli fee', value: serviceFee(price), note: `${FEE_PERCENT} of your price` },
+    { label: 'Client sees', value: clientTotal(price), note: `All-in, with their ${FEE_PERCENT} service fee inside` },
+    { label: 'Stelli fee', value: Math.round((price - creatorPayout(price)) * 100) / 100, note: `${FEE_PERCENT} of your price` },
     { label: 'You receive', value: creatorPayout(price), note: 'Released after you deliver', you: true },
   ];
 

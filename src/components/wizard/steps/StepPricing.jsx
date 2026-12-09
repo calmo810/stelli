@@ -1,6 +1,7 @@
 import React from 'react';
 import { LIMITS, TIER_LEVELS } from '@/lib/creatorProfile';
 import DurationPicker from '@/components/wizard/DurationPicker';
+import { clientPrice, creatorPayout } from '@/lib/threadPricing';
 
 export default function StepPricing({ w }) {
   const setTier = (index, changes) => {
@@ -57,6 +58,12 @@ export default function StepPricing({ w }) {
                       onChange={(event) => setTier(i, { price: event.target.value.replace(/\D/g, '') })}
                     />
                   </div>
+                  {Number(tier.price) > 0 && (
+                    <span className="mini-lbl">
+                      Quoted at this, the client pays ${clientPrice(Number(tier.price))} and you get $
+                      {creatorPayout(Number(tier.price))}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <span className="mini-lbl">Length</span>

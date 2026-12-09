@@ -19,7 +19,7 @@ const cents = (dollars) => Math.round(Number(dollars) * 100);
 
 before(assertTestMode);
 
-test('Checkout: the real session charges the quote, each add-on and the fee, and payment confirms the booking', async () => {
+test('Checkout: the real session charges the quote and each add-on all-in, and payment confirms the booking', async () => {
   const w = await world();
   await w.quoteAndAccept({
     amount: 100,
@@ -34,7 +34,7 @@ test('Checkout: the real session charges the quote, each add-on and the fee, and
   const lines = await stripe('GET', `checkout/sessions/${checkout.data.sessionId}/line_items`, { limit: 10 });
   assert.deepEqual(
     lines.data.map((line) => [line.description, line.amount_total]),
-    [['Stelli booking', 10000], ['Rush delivery', 5000], ['Stelli service fee', 2100]]
+    [['Stelli booking', 11400], ['Rush delivery', 5700]] // all-in, no separate fee line
   );
   const session = await stripe('GET', `checkout/sessions/${checkout.data.sessionId}`);
   assert.equal(session.amount_total, 17100);

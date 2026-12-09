@@ -3,13 +3,12 @@ import { Check } from 'lucide-react';
 import Reveal from '@/components/shared/Reveal';
 import StarField from '@/components/forCreators/StarField';
 import PillLink from '@/components/forCreators/PillLink';
-import { FEE_PERCENT } from '@/components/forCreators/constants';
 
 const PROMISES = ['Free to request a quote', 'Pay only when you accept', 'Payment held until delivery'];
 
 const scrollToPay = () => document.getElementById('pr-pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-/** "Shoots start at $60": the low end of the Quick shoot range. */
+/** "Shoots start at $70": the low end of the Quick shoot range, all in. */
 export default function PricingHero({ start }) {
   return (
     <section className="fc-hero pr-hero" aria-labelledby="pr-title">
@@ -36,7 +35,7 @@ export default function PricingHero({ start }) {
             ))}
           </ul>
           <p className="pr-note">
-            *The low end of a Quick shoot, before the {FEE_PERCENT} service fee. Your creator's quote is the final price.
+            *The low end of a Quick shoot, all in. No fees get added at checkout.
           </p>
         </Reveal>
       </div>

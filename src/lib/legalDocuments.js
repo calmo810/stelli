@@ -4,10 +4,10 @@ export { TERMS_CONTENT };
 
 // Each document carries its own version, so updating one doesn't make every
 // user re-accept the other.
-export const TERMS_VERSION = '2026-10-22';
+export const TERMS_VERSION = '2026-12-09';
 export const PRIVACY_VERSION = '2026-09-10';
 
-export const TERMS_LAST_UPDATED = 'October 22, 2026';
+export const TERMS_LAST_UPDATED = 'December 9, 2026';
 export const PRIVACY_LAST_UPDATED = 'September 10, 2026';
 
 export const PRIVACY_CONTENT = `STELLI
