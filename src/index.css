@@ -546,6 +546,37 @@
   animation: chromeStarGlint 6s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--star-delay, 0s) + 1.5s) infinite;
 }
 
+/* The star that swoops around a typewriter word, and its sparkle trail. */
+.orbit-star {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0.78em;
+  height: 0.78em;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, left, top;
+  filter: drop-shadow(0 0 0.12em rgba(220, 250, 255, 0.85)) drop-shadow(0 0 0.3em rgba(196, 248, 42, 0.45));
+}
+
+.orbit-spark {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff 0%, rgba(230, 255, 190, 0.95) 35%, rgba(196, 248, 42, 0.6) 60%, transparent 72%);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  animation-name: orbitSpark;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes orbitSpark {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.2) rotate(90deg); }
+}
+
 @keyframes chromeStarFloat {
   0% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(6px, -12px, 0); }
