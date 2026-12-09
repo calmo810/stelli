@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import SmoothImage from '@/components/shared/SmoothImage';
-import { STAR_SWIRL_EVENT, SWIRL_TOTAL_MS } from '@/components/home/starSwirl';
+import { STAR_SWIRL_EVENT, SWIRL_TRIP_MS } from '@/components/home/starSwirl';
 
 // Full-bleed hero still: Elon University's main quad with the Alamance
 // Building, taken at full resolution (2460px) from the Stelli brand guide.
@@ -9,9 +9,8 @@ const POSTER_WIDTHS = [1280, 1920, 2460];
 const POSTER = '/hero/elon-campus-2460.webp';
 const POSTER_SRCSET = POSTER_WIDTHS.map((w) => `/hero/elon-campus-${w}.webp ${w}w`).join(', ');
 // The hero is object-cover at full screen height, so on a portrait phone the
-// 3:2 photo renders far wider than the viewport (height × 1.5, plus the Ken
-// Burns zoom). Telling the browser that keeps phones from picking a small
-// rendition and stretching it.
+// 3:2 photo renders far wider than the viewport (height × 1.5). Telling the
+// browser that keeps phones from picking a small rendition and stretching it.
 const POSTER_SIZES = '(max-aspect-ratio: 3/2) 170vh, 115vw';
 
 // Every phrase reads on from "Need a photographer for".
@@ -39,7 +38,7 @@ const START_MS = 600;
 // Phrases the side stars fly in and swirl around once they finish typing.
 // They hold until the stars are home again.
 const ORBIT_PHRASES = new Set(['senior pics by the fountain?']);
-const ORBIT_HOLD_MS = SWIRL_TOTAL_MS + 450;
+const ORBIT_HOLD_MS = SWIRL_TRIP_MS + 500;
 
 const EMPTY_TYPER = { index: 0, text: '', deleting: false, started: false };
 
@@ -184,7 +183,7 @@ export default function HeroVideo() {
       style={{ height: '100svh' }}
     >
       <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
-        <div className="absolute inset-0 ken-burns">
+        <div className="absolute inset-0">
           <SmoothImage
             priority
             src={POSTER}
