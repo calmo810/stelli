@@ -77,7 +77,7 @@ const CARET = {
 
 // Room kept clear at the top and bottom of the hero: the tab bar's height plus
 // some air on phones, a fixed margin on desktop where there is no tab bar.
-const HERO_EDGE = 'max(88px, calc(var(--tabbar-h) + 20px))';
+const HERO_EDGE = 'max(96px, calc(var(--tabbar-h) + 30px))';
 
 const BUTTON = {
   borderRadius: 980,
@@ -181,7 +181,7 @@ export default function HeroVideo() {
       ref={heroRef}
       data-hero
       className="relative w-full overflow-hidden bg-ink"
-      style={{ height: '100svh', minHeight: 600 }}
+      style={{ height: '100svh' }}
     >
       <style>{`@keyframes stelliCaretBlink { 50% { opacity: 0 } }`}</style>
 
