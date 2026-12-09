@@ -44,14 +44,15 @@ const COLUMNS = [
 
 const LINK = 'inline-flex min-h-[36px] items-center text-[14px] text-fg-2 transition-colors hover:text-fg';
 
-/** The footer: one ink card with the wordmark, three short columns and the small print. */
+/** The footer: one ink card with the wordmark, three short columns and the small print.
+ *  Its edges follow the page above it (.st-footer in system.css). */
 export default function Footer() {
   const { user } = useCurrentUser();
   const isFounder = user?.role === 'admin';
 
   return (
-    <footer className="st-ink relative bg-ink px-3 pb-4 pt-2 sm:px-5 md:pb-8 lg:px-8">
-      <div className="st-card st-card--ink st-card--lg relative mx-auto max-w-[1400px] overflow-hidden">
+    <footer className="st-ink st-footer relative bg-ink">
+      <div className="st-card st-card--ink st-footer__card relative overflow-hidden">
         <div
           aria-hidden
           className="pointer-events-none absolute -bottom-40 -right-24 h-[380px] w-[380px] rounded-full opacity-60"
