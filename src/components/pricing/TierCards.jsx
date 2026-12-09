@@ -10,7 +10,7 @@ const COPY = {
 /** The three package levels creators offer, with Stelli's all-in price range for each. */
 export default function TierCards({ tiers }) {
   return (
-    <section className="pr-section" aria-labelledby="pr-tiers-title">
+    <section id="pr-tiers" className="pr-section" aria-labelledby="pr-tiers-title">
       <div className="fc-wrap">
         <div className="fc-shead">
           <Reveal className=""><h2 id="pr-tiers-title" className="fc-h2"><span>Three kinds of package.</span><span className="fc-quiet">Each creator names their own.</span></h2></Reveal>
