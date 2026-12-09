@@ -1,19 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import SmoothImage from '@/components/shared/SmoothImage';
+import { STAR_SWIRL_EVENT, SWIRL_TOTAL_MS } from '@/components/home/starSwirl';
 
-// Full-bleed hero still: Alamance Building, Elon University. The original is
-// only 1600×1200 (MPD01605 on Flickr, CC BY-SA 2.0 via Wikimedia Commons), so
-// it was AI-upscaled 4× (Real-ESRGAN) and self-hosted up to 4800px wide. As an
-// adaptation it stays under CC BY-SA 2.0.
-const POSTER_WIDTHS = [1280, 1920, 2560, 3840, 4800];
-const POSTER = '/hero/alamance-3840.webp';
-const POSTER_SRCSET = POSTER_WIDTHS.map((w) => `/hero/alamance-${w}.webp ${w}w`).join(', ');
+// Full-bleed hero still: Elon University's main quad with the Alamance
+// Building, taken at full resolution (2460px) from the Stelli brand guide.
+const POSTER_WIDTHS = [1280, 1920, 2460];
+const POSTER = '/hero/elon-campus-2460.webp';
+const POSTER_SRCSET = POSTER_WIDTHS.map((w) => `/hero/elon-campus-${w}.webp ${w}w`).join(', ');
 // The hero is object-cover at full screen height, so on a portrait phone the
-// 4:3 photo renders far wider than the viewport (height × 1.33, plus the Ken
+// 3:2 photo renders far wider than the viewport (height × 1.5, plus the Ken
 // Burns zoom). Telling the browser that keeps phones from picking a small
-// rendition and stretching it, which is what made the old hero look grainy.
-const POSTER_SIZES = '(max-aspect-ratio: 4/3) 155vh, 115vw';
+// rendition and stretching it.
+const POSTER_SIZES = '(max-aspect-ratio: 3/2) 170vh, 115vw';
 
 // Every phrase reads on from "Need a photographer for".
 const PHRASES = [
@@ -37,8 +36,14 @@ const DELETE_MS = 25;
 const GAP_MS = 250;
 const START_MS = 600;
 
+// Phrases the side stars fly in and swirl around once they finish typing.
+// They hold until the stars are home again.
+const ORBIT_PHRASES = new Set(['senior pics by the fountain?']);
+const ORBIT_HOLD_MS = SWIRL_TOTAL_MS + 450;
+
 const EMPTY_TYPER = { index: 0, text: '', deleting: false, started: false };
 
+/** @type {React.CSSProperties} */
 const HIGHLIGHT = {
   display: 'inline',
   background: 'hsl(var(--neon-lime))',
@@ -67,12 +72,12 @@ const CARET = {
   marginLeft: 2,
   verticalAlign: '-.05em',
   background: 'hsl(var(--ink))',
-  animation: 'stelliCaretBlink 1s steps(1) infinite',
+  borderRadius: 1,
 };
 
 // Room kept clear at the top and bottom of the hero: the tab bar's height plus
 // some air on phones, a fixed margin on desktop where there is no tab bar.
-const HERO_EDGE = 'max(88px, calc(var(--tabbar-h) + 20px))';
+const HERO_EDGE = 'max(96px, calc(var(--tabbar-h) + 30px))';
 
 const BUTTON = {
   borderRadius: 980,
@@ -98,6 +103,7 @@ export default function HeroVideo() {
   const heroRef = useRef(null);
   const parallaxRef = useRef(null);
   const copyRef = useRef(null);
+  const highlightRef = useRef(null);
 
   // Scroll parallax: the photo sinks slower than the page and the copy lifts
   // and fades, so the hero hands off to the next section instead of cutting.
@@ -143,7 +149,7 @@ export default function HeroVideo() {
         delay = typer.started ? TYPE_MS : START_MS;
         next = { ...typer, text: target.slice(0, typer.text.length + 1), started: true };
       } else {
-        delay = HOLD_MS;
+        delay = ORBIT_PHRASES.has(target) ? ORBIT_HOLD_MS : HOLD_MS;
         next = { ...typer, deleting: true };
       }
     } else if (typer.text.length > 0) {
@@ -160,6 +166,14 @@ export default function HeroVideo() {
 
   const shownText = reduced ? PHRASES[0] : typer.text;
   const tilt = TILTS[typer.index % TILTS.length];
+  const showOrbit =
+    !reduced && !typer.deleting && ORBIT_PHRASES.has(PHRASES[typer.index]) && typer.text === PHRASES[typer.index];
+
+  // Once a swirl phrase is fully typed, call the side stars in.
+  useEffect(() => {
+    if (!showOrbit || !highlightRef.current) return;
+    window.dispatchEvent(new CustomEvent(STAR_SWIRL_EVENT, { detail: { target: highlightRef.current } }));
+  }, [showOrbit]);
   const longest = PHRASES.reduce((a, phrase) => (phrase.length > a.length ? phrase : a), '');
 
   return (
@@ -167,10 +181,8 @@ export default function HeroVideo() {
       ref={heroRef}
       data-hero
       className="relative w-full overflow-hidden bg-ink"
-      style={{ height: '100svh', minHeight: 600 }}
+      style={{ height: '100svh' }}
     >
-      <style>{`@keyframes stelliCaretBlink { 50% { opacity: 0 } }`}</style>
-
       <div ref={parallaxRef} className="absolute inset-0 will-change-transform">
         <div className="absolute inset-0 ken-burns">
           <SmoothImage
@@ -178,7 +190,7 @@ export default function HeroVideo() {
             src={POSTER}
             srcSet={POSTER_SRCSET}
             sizes={POSTER_SIZES}
-            alt="Alamance Building, Elon University"
+            alt="Students crossing the main quad at Elon University, Alamance Building behind"
             className="absolute inset-0 w-full h-full object-cover"
           />
         </div>
@@ -196,16 +208,6 @@ export default function HeroVideo() {
           ].join(', '),
         }}
       />
-
-      {/* Photographer credit, linking to the original photo and its license. */}
-      <a
-        href="https://www.flickr.com/photos/22121135@N00/3310919534"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="hidden sm:block absolute bottom-3 right-4 z-10 text-[10px] text-white/35 hover:text-white/70 transition-colors"
-      >
-        Shot by bobbsled · Canon PowerShot A620
-      </a>
 
       {/* Equal padding top and bottom keeps the headline at the exact middle of
           the screen. The bottom padding clears the floating phone tab bar, so
@@ -228,8 +230,10 @@ export default function HeroVideo() {
               <span className="invisible" style={TILT}>
                 <span style={HIGHLIGHT}>{`${longest} `}</span>
               </span>
-              <span style={{ ...TILT, transform: `rotate(${tilt}deg)`, transition: 'transform 420ms ease-out' }}>
-                <span style={HIGHLIGHT}>
+              <span
+                style={{ ...TILT, transform: `rotate(${tilt}deg)`, transition: 'transform 420ms ease-out' }}
+              >
+                <span ref={highlightRef} style={HIGHLIGHT}>
                   <span style={{ fontStyle: 'italic' }}>{shownText}</span>
                   {!reduced && <span style={CARET} />}
                 </span>

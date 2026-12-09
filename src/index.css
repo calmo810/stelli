@@ -546,6 +546,27 @@
   animation: chromeStarGlint 6s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--star-delay, 0s) + 1.5s) infinite;
 }
 
+/* The side stars while they swirl around the hero phrase (see starSwirl.js),
+   and the sparkle trail they leave. */
+.star-sprinkle { will-change: transform; }
+.star-sprinkle.is-swirling > .chrome-star { animation: none; }
+
+.orbit-spark {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #fff 0%, rgba(230, 255, 190, 0.95) 35%, rgba(196, 248, 42, 0.6) 60%, transparent 72%);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  animation-name: orbitSpark;
+  animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+  animation-fill-mode: forwards;
+}
+
+@keyframes orbitSpark {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.2) rotate(90deg); }
+}
+
 @keyframes chromeStarFloat {
   0% { transform: translate3d(0, 0, 0); }
   100% { transform: translate3d(6px, -12px, 0); }
