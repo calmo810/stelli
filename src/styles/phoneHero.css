@@ -1,0 +1,365 @@
+/* The phone home hero (src/components/home/PhoneHero.jsx). Phones only:
+   Home.jsx renders it below 768px and HeroVideo from 768px up, so nothing
+   here touches the laptop layout.
+
+   Motion is one calm intro and nothing that loops fast: the photo racks into
+   focus, the focus brackets settle on the two students and turn lime, the
+   copy rises in. After that only a very slow drift on the photo and the chrome
+   stars' own float. All of it is off under prefers-reduced-motion. */
+
+.ph-hero {
+  --ph-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ph-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  height: 100svh;
+  min-height: 560px;
+  padding: calc(64px + var(--safe-top) + 4px) 16px calc(var(--tabbar-h) + 12px);
+  background:
+    radial-gradient(90% 38% at 50% 100%, hsl(var(--neon-lime) / 0.07), transparent 70%),
+    hsl(var(--ink));
+  overflow: hidden;
+}
+
+/* ---------- The viewfinder ---------- */
+
+.ph-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 190px;
+}
+
+.ph-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  /* Safari drops the rounded clip on transformed children without this. */
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  background: hsl(var(--surface));
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 28px 60px -28px rgba(0, 0, 0, 0.85),
+    0 30px 80px -46px hsl(var(--neon-lime) / 0.45);
+}
+
+.ph-drift {
+  position: absolute;
+  inset: 0;
+  transform-origin: 67% 76%;
+}
+.ph-hero.is-ready .ph-drift {
+  animation: phDrift 28s ease-in-out 2.4s infinite alternate;
+}
+@keyframes phDrift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.ph-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  opacity: 0;
+  filter: blur(12px);
+  transform: scale(1.09);
+  transition:
+    opacity 0.7s var(--ph-ease),
+    filter 1.6s var(--ph-ease),
+    transform 2s var(--ph-ease-out);
+}
+.ph-hero.is-ready .ph-photo {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+/* Light at the top for the tag, and a little at the foot so the card sits
+   in the page instead of on it. */
+.ph-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, hsl(var(--ink) / 0.55), transparent 28%),
+    linear-gradient(to top, hsl(var(--ink) / 0.35), transparent 22%);
+}
+
+/* Autofocus brackets on the students. They arrive wide and soft, close in,
+   and turn lime when focus "locks". */
+.ph-focus {
+  position: absolute;
+  opacity: 0;
+  transform: scale(1.4);
+  pointer-events: none;
+}
+.ph-hero.is-ready .ph-focus {
+  animation: phFocusIn 1.4s var(--ph-ease-out) 0.75s forwards;
+}
+@keyframes phFocusIn {
+  from { opacity: 0; transform: scale(1.4); }
+  35% { opacity: 1; }
+  to { opacity: 1; transform: scale(1); }
+}
+.ph-focus__c {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+.ph-hero.is-ready .ph-focus__c {
+  animation: phLock 0.5s ease-out 1.95s forwards;
+}
+@keyframes phLock {
+  to { border-color: hsl(var(--neon-lime)); }
+}
+.ph-focus__c--tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 4px; }
+.ph-focus__c--tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 4px; }
+.ph-focus__c--bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 4px; }
+.ph-focus__c--br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 4px; }
+
+/* The typed shoot type, in a glass tag at the top of the frame. */
+.ph-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px 0 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  color: #fff;
+  background: hsl(var(--ink) / 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.7s var(--ph-ease) 1.2s, transform 0.9s var(--ph-ease-out) 1.2s;
+}
+.ph-hero.is-ready .ph-tag {
+  opacity: 1;
+  transform: none;
+}
+.ph-tag__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: hsl(var(--neon-lime));
+  box-shadow: 0 0 8px hsl(var(--neon-lime) / 0.8);
+  animation: phDot 2.8s ease-in-out infinite;
+}
+@keyframes phDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.ph-tag__for {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+}
+.ph-tag__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: clip;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1;
+  padding-bottom: 1px;
+}
+.ph-tag__caret {
+  flex: none;
+  width: 1.5px;
+  height: 15px;
+  margin-left: -4px;
+  background: hsl(var(--neon-lime));
+  border-radius: 1px;
+  animation: phCaret 1.06s steps(1) infinite;
+}
+@keyframes phCaret {
+  50% { opacity: 0; }
+}
+
+/* Two chrome stars resting on the frame's edge. */
+.ph-star {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ph-ease) 1.6s;
+}
+.ph-hero.is-ready .ph-star { opacity: 1; }
+.ph-star--a { top: 26%; right: -9px; }
+.ph-star--b { bottom: -11px; left: 26px; }
+
+/* ---------- The copy ---------- */
+
+.ph-copy {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.ph-copy > * {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: phRise 0.9s var(--ph-ease-out) forwards;
+}
+.ph-copy > :nth-child(1) { animation-delay: 0.25s; }
+.ph-copy > :nth-child(2) { animation-delay: 0.36s; }
+.ph-copy > :nth-child(3) { animation-delay: 0.47s; }
+.ph-copy > :nth-child(4) { animation-delay: 0.58s; }
+.ph-copy > :nth-child(5) { animation-delay: 0.66s; }
+@keyframes phRise {
+  to { opacity: 1; transform: none; }
+}
+
+.ph-title {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-size: clamp(28px, 8.2vw, 34px);
+  line-height: 1.07;
+  letter-spacing: -0.022em;
+  color: #fff;
+  text-wrap: balance;
+}
+.ph-title em {
+  font-style: italic;
+  color: hsl(var(--neon-lime));
+}
+
+.ph-sub {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--fg-2, rgba(255, 255, 255, 0.72));
+  text-wrap: pretty;
+}
+
+.ph-chips {
+  display: flex;
+  gap: 8px;
+  margin: 16px -16px 0;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.ph-chips::-webkit-scrollbar { display: none; }
+.ph-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ph-chip:active {
+  transform: scale(0.97);
+  background: hsl(var(--neon-lime) / 0.14);
+  border-color: hsl(var(--neon-lime) / 0.5);
+}
+.ph-chip:last-child { margin-right: 12px; }
+
+.ph-cta {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 54px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: hsl(var(--ink));
+  background: hsl(var(--neon-lime));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 14px 32px -14px hsl(var(--neon-lime) / 0.65);
+  transition: transform 0.2s var(--ph-ease), box-shadow 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.ph-cta:active { transform: scale(0.985); }
+.ph-cta__arrow { width: 18px; height: 18px; }
+
+.ph-join {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  margin-bottom: -6px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.66);
+  -webkit-tap-highlight-color: transparent;
+}
+.ph-join span {
+  color: #fff;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--neon-lime) / 0.7);
+  text-underline-offset: 4px;
+}
+
+.ph-chip:focus-visible,
+.ph-cta:focus-visible,
+.ph-join:focus-visible {
+  outline: 2px solid hsl(var(--neon-lime));
+  outline-offset: 3px;
+}
+
+/* Short phones (iPhone SE and friends): give the photo the room. */
+@media (max-height: 720px) {
+  .ph-sub { display: none; }
+}
+@media (max-height: 620px) {
+  .ph-chips { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-photo,
+  .ph-focus,
+  .ph-focus__c,
+  .ph-tag,
+  .ph-star,
+  .ph-copy > * {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  .ph-focus__c { border-color: hsl(var(--neon-lime)); }
+  .ph-hero.is-ready .ph-drift,
+  .ph-hero.is-ready .ph-focus,
+  .ph-hero.is-ready .ph-focus__c,
+  .ph-tag__dot { animation: none; }
+}
