@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { SearchX } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Btn, EmptyState, ErrorState } from '@/components/system';
@@ -10,7 +11,12 @@ import QuickViewSheet from '@/components/browse/QuickViewSheet';
 import { APPROVED_CREATORS_QUERY_KEY, BROWSE_FILTERS, matchesFilter } from '@/lib/creatorBrowse';
 
 export default function Creators() {
-  const [filter, setFilter] = useState('all');
+  // The phone home hero links straight to a shoot type with ?filter=.
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState(() => {
+    const wanted = searchParams.get('filter');
+    return BROWSE_FILTERS.some((f) => f.id === wanted) ? wanted : 'all';
+  });
   const [openCreator, setOpenCreator] = useState(null);
 
   const { data: creators = [], isLoading, isError, refetch } = useQuery({

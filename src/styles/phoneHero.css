@@ -1,0 +1,515 @@
+/* The phone home hero (src/components/home/PhoneHero.jsx). Phones only:
+   Home.jsx renders it below 768px and HeroVideo from 768px up, so nothing
+   here touches the laptop layout.
+
+   One dark card fills the first screen: the chrome stars as a slow-turning
+   metal object, a huge expanded "Catch the moment" headline, a typed line,
+   and the main action. Shoot tiles sit right under it. All motion is slow
+   and eased, and off under prefers-reduced-motion. */
+
+.ph-hero {
+  --ph-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ph-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ph-lime: hsl(var(--neon-lime));
+  --ph-cyan: hsl(var(--neon-cyan));
+  --ph-magenta: hsl(var(--neon-magenta));
+  --ph-violet: #8b6cff;
+  position: relative;
+  padding: calc(64px + var(--safe-top)) 10px 28px;
+  background: hsl(var(--ink));
+  overflow: hidden;
+}
+
+/* ---------- The card ---------- */
+
+.ph-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  /* Fills the first screen, down to just above the tab bar. */
+  height: calc(100svh - 64px - var(--safe-top) - var(--tabbar-h) - 10px);
+  min-height: 380px;
+  max-height: 760px;
+  border-radius: 30px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(90% 60% at 0% 100%, hsl(214 60% 22% / 0.6), transparent 62%),
+    radial-gradient(70% 50% at 70% 26%, hsl(190 70% 60% / 0.1), transparent 70%),
+    linear-gradient(165deg, hsl(225 38% 13%), hsl(226 46% 8%) 62%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+.ph-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ph-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 30% at 20% 88%, hsl(var(--neon-lime) / 0.08), transparent 70%);
+}
+
+/* ---------- The chrome object ---------- */
+
+.ph-sculpt {
+  /* Takes whatever room the copy leaves, so the stars fill it on every phone. */
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 4px;
+  pointer-events: none;
+}
+.ph-sculpt__box {
+  position: relative;
+  height: 100%;
+  max-width: min(92%, 400px);
+  aspect-ratio: 1 / 0.92;
+  transform: translateX(4%);
+}
+.ph-star {
+  position: absolute;
+  display: block;
+  perspective: 700px;
+}
+.ph-star--large  { left: 4%;  top: 33%; width: 58%; }
+.ph-star--medium { left: 55%; top: 10%; width: 44%; }
+.ph-star--small  { left: 21%; top: 0%;  width: 31%; }
+
+.ph-star__in {
+  display: block;
+  transform-style: preserve-3d;
+  animation: phStarIn 1.6s var(--ph-out) calc(0.2s + var(--i) * 0.14s) both;
+}
+.ph-star__spin {
+  position: relative;
+  display: block;
+  transform-style: preserve-3d;
+  animation: phStarDrift calc(11s + var(--i) * 2.3s) ease-in-out calc(var(--i) * -3.5s) infinite;
+}
+.ph-star__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 20px rgba(190, 240, 255, 0.14));
+}
+.ph-star__glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, rgba(200, 245, 255, 0.35) 54%, transparent 62%);
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  animation: chromeStarGlint 7s cubic-bezier(0.45, 0, 0.2, 1) calc(2.2s + var(--i) * 0.5s) infinite;
+}
+
+@keyframes phStarIn {
+  from { opacity: 0; transform: translate3d(40px, 30px, 0) scale(0.7) rotateZ(-24deg) rotateY(40deg); }
+  to   { opacity: 1; transform: none; }
+}
+/* A slow idle drift that only ever turns each star a little in 3D. */
+@keyframes phStarDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  25% { transform: translate3d(0, -8px, 0) rotateX(7deg) rotateY(-12deg) rotateZ(-2deg); }
+  50% { transform: translate3d(0, -3px, 0) rotateX(-3deg) rotateY(9deg) rotateZ(1.5deg); }
+  75% { transform: translate3d(0, -11px, 0) rotateX(-6deg) rotateY(-4deg) rotateZ(-1deg); }
+}
+
+/* ---------- Copy ---------- */
+
+.ph-copy {
+  position: relative;
+  z-index: 2;
+  padding: 0 18px 18px;
+}
+
+.ph-title {
+  margin: 0;
+  font-family: 'Archivo', var(--font-sans);
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
+  font-weight: 800;
+  font-size: clamp(32px, 11.3vw, 56px);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-shadow: 0 6px 30px rgba(6, 12, 30, 0.45);
+}
+.ph-line {
+  display: block;
+  padding: 0.04em 0 0.2em;
+  margin: -0.04em 0 -0.2em;
+  animation: phUnclip 1.4s steps(1, end) both;
+}
+.ph-line__in {
+  display: block;
+  white-space: nowrap;
+  animation: phRise 1.1s var(--ph-out) 0.1s both;
+}
+.ph-line--two .ph-line__in { animation-delay: 0.22s; }
+@keyframes phUnclip {
+  from { clip-path: inset(0 -20% 0 -20%); }
+  to   { clip-path: none; }
+}
+@keyframes phRise {
+  from { transform: translate3d(0, 105%, 0); }
+  to   { transform: none; }
+}
+
+.ph-sub {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.66);
+  animation: phFade 1s ease 0.6s both;
+}
+.ph-ask {
+  display: block;
+  min-height: 1.45em;
+  margin-top: 4px;
+  color: #fff;
+  font-weight: 500;
+}
+.ph-type {
+  display: inline;
+  padding: 0.04em 0.3em 0.08em;
+  border-radius: 6px;
+  background: var(--ph-lime);
+  color: hsl(var(--ink));
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ph-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  margin-left: 2px;
+  vertical-align: -0.1em;
+  border-radius: 1px;
+  background: hsl(var(--ink));
+}
+
+.ph-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  animation: phFade 1s ease 0.75s both;
+}
+
+/* The main action, with the thin inner ring from the laptop card. */
+.ph-pill {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 64px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background: var(--ph-lime);
+  color: hsl(var(--ink));
+  box-shadow:
+    inset 0 0 0 5px var(--ph-lime),
+    inset 0 0 0 6.5px hsl(var(--ink) / 0.55),
+    0 14px 30px -14px hsl(var(--neon-lime) / 0.55);
+  transition: transform 0.2s var(--ph-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.ph-pill:active { transform: scale(0.97); }
+.ph-pill__arrow { width: 19px; height: 19px; }
+
+/* Rotating ring of text around a lime dot: the creators' door. */
+.ph-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.ph-ring__text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: rgba(255, 255, 255, 0.8);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  animation: phSpin 22s linear infinite;
+}
+.ph-ring__dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  transition: transform 0.2s var(--ph-ease);
+}
+.ph-ring__dot svg { width: 18px; height: 18px; }
+.ph-ring:active .ph-ring__dot { transform: scale(0.92); }
+
+@keyframes phSpin { to { transform: rotate(360deg); } }
+@keyframes phFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* A tilted lime sticker on the headline, like a label slapped on a print. */
+.ph-line--two .ph-line__in { position: relative; display: inline-block; }
+.ph-sticker {
+  position: absolute;
+  left: 100%;
+  top: -0.05em;
+  margin-left: 6px;
+  padding: 6px 11px 7px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  font-variation-settings: normal;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+  text-shadow: none;
+  white-space: nowrap;
+  color: hsl(var(--ink));
+  background: var(--ph-lime);
+  box-shadow: 0 8px 18px -8px hsl(var(--neon-lime) / 0.7);
+  transform: rotate(-8deg);
+  animation: phStick 0.7s var(--ph-out) 1.4s both;
+}
+@keyframes phStick {
+  from { opacity: 0; transform: rotate(-24deg) scale(0.6); }
+  to   { opacity: 1; transform: rotate(-8deg); }
+}
+
+/* Short screens (SE, Safari with its bars showing): tighter copy. */
+@media (max-height: 620px) {
+  .ph-sub { font-size: 14px; margin-top: 10px; }
+  .ph-actions { margin-top: 12px; }
+  .ph-pill { height: 58px; }
+  .ph-ring { width: 76px; height: 76px; }
+}
+
+/* ---------- Word roll: how it works ---------- */
+
+.ph-roll {
+  position: relative;
+  margin-top: 10px;
+  padding: 18px 20px 20px;
+  border-radius: 30px;
+  overflow: hidden;
+  color: hsl(var(--ink));
+  background:
+    radial-gradient(80% 90% at 0% 100%, hsl(var(--neon-lime)) 0%, transparent 70%),
+    linear-gradient(160deg, #f4f9e4, #e2f6a0 70%, hsl(var(--neon-lime)));
+}
+.ph-roll__label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: hsl(var(--ink) / 0.6);
+}
+.ph-roll__window {
+  --row: 52px;
+  height: calc(var(--row) * 3);
+  margin-top: 8px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+.ph-roll__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: phRoll 16s linear infinite;
+}
+.ph-roll__list li {
+  height: var(--row);
+  font-size: 46px;
+  font-weight: 500;
+  line-height: var(--row);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.ph-roll__list li.is-em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+}
+/* Moves exactly one copy of the list, so the loop has no seam. */
+@keyframes phRoll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(var(--row) * -5)); }
+}
+.ph-roll__sticker {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  padding: 7px 12px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  color: hsl(var(--neon-lime));
+  background: hsl(var(--ink));
+  transform: rotate(6deg);
+}
+
+/* ---------- The colour mesh (shoot tiles) ---------- */
+.ph-mesh {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ph-mesh i {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(34px);
+  will-change: transform;
+  animation: phDrift 18s ease-in-out infinite alternate;
+}
+.ph-mesh i:nth-child(2) { animation-duration: 23s; animation-delay: -7s; }
+.ph-mesh i:nth-child(3) { animation-duration: 27s; animation-delay: -13s; }
+@keyframes phDrift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(8%, -6%) scale(1.08); }
+  100% { transform: translate(-6%, 7%) scale(0.96); }
+}
+
+
+.ph-mesh--lime i:nth-child(1) { width: 90%; height: 70%; left: -10%; top: -10%; background: var(--ph-lime); opacity: 0.5; }
+.ph-mesh--lime i:nth-child(2) { width: 70%; height: 60%; left: 40%; top: 40%; background: var(--ph-cyan); opacity: 0.35; }
+.ph-mesh--lime i:nth-child(3) { width: 50%; height: 40%; left: 10%; top: 60%; background: var(--ph-violet); opacity: 0.25; }
+
+.ph-mesh--violet i:nth-child(1) { width: 90%; height: 70%; left: 10%; top: -10%; background: var(--ph-violet); opacity: 0.65; }
+.ph-mesh--violet i:nth-child(2) { width: 70%; height: 60%; left: -20%; top: 45%; background: var(--ph-magenta); opacity: 0.4; }
+.ph-mesh--violet i:nth-child(3) { width: 50%; height: 40%; left: 55%; top: 60%; background: var(--ph-cyan); opacity: 0.25; }
+
+.ph-mesh--cyan i:nth-child(1) { width: 90%; height: 70%; left: -10%; top: -5%; background: var(--ph-cyan); opacity: 0.5; }
+.ph-mesh--cyan i:nth-child(2) { width: 70%; height: 60%; left: 45%; top: 40%; background: #3a6bff; opacity: 0.45; }
+.ph-mesh--cyan i:nth-child(3) { width: 50%; height: 40%; left: 0; top: 65%; background: var(--ph-lime); opacity: 0.2; }
+
+.ph-mesh--magenta i:nth-child(1) { width: 90%; height: 70%; left: 20%; top: -10%; background: var(--ph-magenta); opacity: 0.5; }
+.ph-mesh--magenta i:nth-child(2) { width: 70%; height: 60%; left: -15%; top: 40%; background: var(--ph-violet); opacity: 0.45; }
+.ph-mesh--magenta i:nth-child(3) { width: 50%; height: 40%; left: 50%; top: 65%; background: #ff9a5a; opacity: 0.25; }
+
+/* ---------- Shoot cards ---------- */
+
+.ph-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 24px 6px 12px;
+}
+.ph-row h2 { font-size: 18px; font-weight: 600; color: #fff; }
+.ph-row a { font-size: 14px; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+
+.ph-shoots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 116px;
+  gap: 10px;
+}
+.ph-shoot {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border-radius: 26px;
+  background: #18214a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  transition: transform 0.2s var(--ph-ease);
+  -webkit-tap-highlight-color: transparent;
+  animation: phIn 0.9s var(--ph-out) both;
+}
+.ph-shoot--tall { grid-row: span 2; }
+.ph-shoot--wide { grid-column: span 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; }
+.ph-shoot--wide .ph-shoot__icon { order: 0; }
+.ph-shoot--small .ph-shoot__icon { width: 40px; height: 40px; }
+.ph-shoot--small .ph-shoot__icon img { width: 24px; height: 24px; }
+.ph-shoot--tall .ph-shoot__icon { width: 56px; height: 56px; }
+.ph-shoot--tall .ph-shoot__icon img { width: 36px; height: 36px; }
+.ph-shoot--tall .ph-shoot__text b { font-size: 22px; }
+.ph-shoot:nth-child(2) { animation-delay: 0.06s; }
+.ph-shoot:nth-child(3) { animation-delay: 0.12s; }
+.ph-shoot:nth-child(4) { animation-delay: 0.18s; }
+.ph-shoot:active { transform: scale(0.97); }
+.ph-shoot > :not(.ph-mesh) { position: relative; z-index: 1; }
+.ph-shoot__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.ph-shoot__icon img { width: 30px; height: 30px; filter: drop-shadow(0 0 4px rgba(190, 240, 255, 0.4)); }
+.ph-shoot__text b { display: block; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; color: #fff; }
+.ph-shoot__text { min-width: 0; }
+.ph-shoot__text small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: rgba(255, 255, 255, 0.78); }
+
+@keyframes phIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ph-pill:focus-visible,
+.ph-ring:focus-visible,
+.ph-shoot:focus-visible,
+.ph-row a:focus-visible {
+  outline: 2px solid var(--ph-lime);
+  outline-offset: 3px;
+}
+
+.ph-card.is-still,
+.ph-card.is-still * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ph-card,
+  .ph-card *,
+  .ph-mesh i,
+  .ph-roll__list,
+  .ph-shoot { animation: none !important; }
+}
