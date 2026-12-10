@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUp, Plus } from 'lucide-react';
 import ChromeStar from '@/components/shared/ChromeStar';
 import { FAQ_THREAD } from '@/lib/faqThread';
+import useStelliChat from '@/hooks/useStelliChat';
 import '@/styles/homeFaq.css';
 
 /*
  * The close of the home page: the three questions people ask first, answered
- * in place, beside a small "Ask Stelli" card that answers the next few with a
- * tap and sends anything else to the full FAQ page. Same look as the FAQ page
+ * in place, beside the live "Ask Stelli" chat — tap a suggestion or type your
+ * own question and the AI answers right there. Same look as the FAQ page
  * (list on the left, dark chat card on the right), set on the home page's ink.
  */
 
@@ -20,11 +21,11 @@ const byQ = (q) => FAQ_THREAD.find((item) => item.q === q);
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function AskTeaser() {
-  const [messages, setMessages] = useState([]);
-  const [typing, setTyping] = useState(false);
-  const timer = useRef(null);
-  const logRef = useRef(null);
+  const { messages, typing, send, logRef } = useStelliChat();
+  const [draft, setDraft] = useState('');
+  const inputRef = useRef(null);
   const cardRef = useRef(null);
+  const timer = useRef(null);
   const demoed = useRef(false);
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -45,29 +46,24 @@ function AskTeaser() {
     seen.observe(card);
     return () => seen.disconnect();
   }, []);
-  useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTo({ top: log.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' });
-  }, [messages, typing]);
 
   const asked = new Set(messages.filter((m) => m.from === 'me').map((m) => m.text));
   const left = CHIPS.filter((q) => byQ(q) && !asked.has(q));
 
   const ask = (q) => {
-    if (typing) return;
     demoed.current = true;
     const item = byQ(q);
-    if (!item) return;
-    setMessages((all) => [...all, { from: 'me', text: q }]);
-    setTyping(true);
-    const wait = reducedMotion() ? 0 : Math.max(700, Math.min(1300, item.a.length * 10));
-    timer.current = setTimeout(() => {
-      setTyping(false);
-      setMessages((all) => [...all, { from: 'them', text: item.a }]);
-    }, wait);
+    if (item) send(q, item);
   };
   const askRef = useRef(ask);
   askRef.current = ask;
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+    if (!draft.trim()) return;
+    send(draft);
+    setDraft('');
+  };
 
   return (
     <div ref={cardRef} className="hf-chat" role="region" aria-label="Ask Stelli">
@@ -90,9 +86,21 @@ function AskTeaser() {
         <div className="hf-msg is-them">
           <p className="hf-msg__bubble">Hi, I&rsquo;m Stelli. Tap a question, or ask me anything about booking a shoot.</p>
         </div>
-        {messages.map((m, i) => (
-          <div key={i} className={`hf-msg ${m.from === 'me' ? 'is-me gap' : 'is-them'}`}>
-            <p className="hf-msg__bubble">{m.text}</p>
+        {messages.map((m) => (
+          <div key={m.id} className={`hf-msg ${m.from === 'me' ? 'is-me gap' : 'is-them'}`}>
+            {m.link ? (
+              <Link to={m.link.path} className="hf-msg__card">
+                <span>
+                  <b>{m.link.label}</b>
+                  <small>{m.link.path}</small>
+                </span>
+                <i aria-hidden="true">
+                  <ArrowRight />
+                </i>
+              </Link>
+            ) : (
+              <p className="hf-msg__bubble">{m.text}</p>
+            )}
           </div>
         ))}
         {typing && (
@@ -116,12 +124,24 @@ function AskTeaser() {
             ))}
           </div>
         )}
-        <Link to="/faq" className="hf-chat__field" aria-label="Ask Stelli your own question on the FAQ page">
-          <span>Ask your own question…</span>
-          <i aria-hidden="true">
-            <ArrowUp />
-          </i>
-        </Link>
+        <form className="hf-chat__field hf-chat__form" onSubmit={onSubmit}>
+          <label className="hf-chat__label">
+            <span className="sr-only">Ask Stelli a question</span>
+            <input
+              ref={inputRef}
+              className="hf-chat__input"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Ask your own question…"
+              enterKeyHint="send"
+              autoComplete="off"
+              maxLength={240}
+            />
+          </label>
+          <button type="submit" className="hf-chat__send" aria-label="Send" disabled={!draft.trim()}>
+            <ArrowUp aria-hidden="true" />
+          </button>
+        </form>
       </div>
     </div>
   );
