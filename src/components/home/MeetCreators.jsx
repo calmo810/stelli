@@ -63,7 +63,7 @@ export default function MeetCreators() {
   };
 
   return (
-    <section className="pt-[44px] md:pt-[60px] pb-0 border-t border-line rounded-sm">
+    <section className="pt-[44px] md:pt-[60px] pb-0">
       <div className="max-w-[1440px] mx-auto px-5 md:px-10 flex items-end justify-between gap-5">
         <h2
           className="font-display font-medium text-fg leading-[1.08] tracking-[-0.02em]"
