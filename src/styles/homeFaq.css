@@ -11,7 +11,7 @@
 
 .hf-wrap {
   max-width: 1440px; margin: 0 auto;
-  padding-top: 56px; border-top: 1px solid var(--line);
+  padding-top: 56px;
 }
 @media (min-width: 768px) { .hf-wrap { padding-top: 80px; } }
 
