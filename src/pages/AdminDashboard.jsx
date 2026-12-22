@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import FounderShell, { RoomHead, RoomTabs, VIEWS } from '@/components/admin/FounderShell';
-import FounderToday, { NeedsList } from '@/components/admin/FounderToday';
+import { NeedsList, TodayStage, TodayTiles } from '@/components/admin/FounderToday';
 import FounderShoots from '@/components/admin/FounderShoots';
 import FounderCreators from '@/components/admin/FounderCreators';
 import { PayCreatorPanel, OneOffChargePanel } from '@/components/admin/FounderPayments';
@@ -86,16 +86,12 @@ export default function AdminDashboard() {
   const firstName = String(user?.full_name || '').trim().split(/\s+/)[0] || 'there';
 
   return (
-    <FounderShell user={user} active={view} counts={{ needs: needs.length, creators: pending.length }}>
-      {view === 'today' && (
-        <FounderToday
-          {...today}
-          firstName={firstName}
-          needs={needs}
-          creators={approved}
-          loading={loadingBookings || loadingLensmen}
-        />
-      )}
+    <FounderShell
+      active={view}
+      counts={{ needs: needs.length, creators: pending.length }}
+      tiles={view === 'today' && <TodayTiles {...today} needs={needs} creators={approved} loading={loadingBookings || loadingLensmen} />}
+    >
+      {view === 'today' && <TodayStage {...today} firstName={firstName} needs={needs} creators={approved} />}
 
       {view === 'needs' && (
         <div className="arch-tab ct fd">
@@ -124,7 +120,7 @@ export default function AdminDashboard() {
               label="Creators"
               value={tab === 'applications' ? 'applications' : 'live'}
               tabs={[
-                { key: 'live', label: 'Live', count: approved.length },
+                { key: 'live', label: 'Live', count: approved.filter((creator) => !creator.under_review).length },
                 { key: 'applications', label: 'Applications', count: pending.length },
               ]}
             />
@@ -160,10 +156,6 @@ export default function AdminDashboard() {
             />
           </RoomHead>
           {tab === 'charge' ? <OneOffChargePanel /> : <PayCreatorPanel lensmen={lensmen} />}
-          {/* On a laptop the rail says this. */}
-          <p className="fd-reminder lg:hidden">
-            This page can move money. Keep two-factor sign-in on. <Link to="/mfa?returnTo=%2Fadmin">Check it</Link>
-          </p>
         </div>
       )}
 
