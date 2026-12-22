@@ -21,8 +21,8 @@ export default function Layout() {
   const isCreatorProfile = /^\/creators\/[^/]+$/.test(location.pathname);
   // Messages is a full-height chat screen: it brings its own back arrow and needs no footer.
   const isMessages = /^\/(portal\/)?messages(\/[^/]+)?$/.test(location.pathname);
-  // The creator workspace is an app screen: its own tabs, its own way back.
-  const isWorkspace = location.pathname.startsWith('/lensman-dashboard');
+  // The creator workspace and the founder dashboard are app screens: their own tabs, their own way back.
+  const isWorkspace = location.pathname.startsWith('/lensman-dashboard') || /^\/admin\/?$/.test(location.pathname);
   // Switching conversations doesn't remount the messages screen.
   const transitionKey = isMessages ? '/messages' : location.pathname;
 

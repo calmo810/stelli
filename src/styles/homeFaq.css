@@ -1,55 +1,16 @@
 /* Home page FAQ: the FAQ page's list + chat layout (faq.css), set on the home page's ink.
-   Spacing runs on the same 8px rhythm: 8 / 16 / 24 / 32 / 48 / 64 / 96. */
+   The section's gap, column and heading come from home.css. */
 
 .hf {
   --hf-lime: hsl(var(--neon-lime));
   --hf-ink: hsl(var(--ink));
   --hf-ease: cubic-bezier(.22, 1, .36, 1);
-  padding: 24px 20px 64px;
-}
-@media (min-width: 768px) { .hf { padding: 32px 40px 96px; } }
-
-.hf-wrap {
-  max-width: 1440px; margin: 0 auto;
-  padding-top: 56px;
-}
-@media (min-width: 768px) { .hf-wrap { padding-top: 80px; } }
-
-/* ---------- heading ---------- */
-.hf-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
-.hf-head > :not(.hf-stars) { position: relative; z-index: 1; }
-.hf-kicker {
-  font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--fg-3);
-}
-.hf-title {
-  margin-top: 12px; font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; color: var(--fg);
-  font-size: clamp(30px, 4.6vw, 64px); max-width: 14em;
-}
-.hf-sticker-wrap { display: inline-block; transform: rotate(-1.5deg); margin-top: .14em; }
-.hf-sticker {
-  background: var(--hf-lime); color: var(--hf-ink); padding: .02em .22em .06em; border-radius: 16px;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-.hf-all {
-  flex: none; font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--st-accent);
-  text-underline-offset: 4px;
-}
-.hf-all:hover { text-decoration: underline; }
-
-/* chrome stars, off to the side of the headline and out of the way of clicks */
-.hf-stars { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.hf-head .hf-star { position: absolute; }
-.hf-head .hf-star--a { width: 30px; height: 30px; right: 4px; top: -28px; }
-.hf-head .hf-star--b { width: 18px; height: 18px; right: 44px; top: -6px; }
-@media (min-width: 768px) {
-  .hf-head .hf-star--a { width: 44px; height: 44px; left: min(56%, 720px); right: auto; top: -8px; }
-  .hf-head .hf-star--b { width: 22px; height: 22px; left: min(61%, 790px); right: auto; top: 42px; }
 }
 
 /* ---------- list + chat ---------- */
-.hf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 40px; }
+.hf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
 @media (min-width: 960px) {
-  .hf-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; margin-top: 56px; }
+  .hf-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; }
 }
 
 .hf-qa { border-top: 1px solid var(--line); }
@@ -95,11 +56,8 @@
 }
 @media (max-width: 640px) { .hf-chat { border-radius: 22px; } }
 .hf-chat__head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 16px 22px; border-bottom: 1px solid var(--line); }
-.hf-chat__avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--hf-lime); color: var(--hf-ink); }
-.hf-logo {
-  display: block; width: 30px; aspect-ratio: 276 / 153; background: currentColor;
-  -webkit-mask: url('/stelli-logo.svg') center / contain no-repeat; mask: url('/stelli-logo.svg') center / contain no-repeat;
-}
+.hf-chat__avatar { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px; background: hsl(var(--ink)); box-shadow: inset 0 0 0 1px var(--line-2); }
+.hf-chat__avatar .chrome-star { animation: none; }
 .hf-chat__name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
 .hf-chat__ai { font-size: 10px; font-weight: 750; letter-spacing: .08em; padding: 3px 6px; border-radius: 6px; background: var(--fill-2); color: var(--fg-2); }
 .hf-chat__sub { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; color: var(--fg-3); }
@@ -185,6 +143,6 @@
 
 /* phones: the button under the list already links to every answer; give the chat a bit more room */
 @media (max-width: 640px) {
-  .hf-all { display: none; }
+  .hf .home-more { display: none; }
   .hf-chat__log { height: 320px; }
 }

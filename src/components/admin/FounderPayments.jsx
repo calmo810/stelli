@@ -2,20 +2,18 @@ import React, { useState } from 'react';
 import { money } from '@/lib/format';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
 import { Copy, ExternalLink, Loader2 } from 'lucide-react';
 import ConfirmAction, { newActionId } from '@/components/shared/ConfirmAction';
 
 const SURFACE = {
   background: 'var(--st-card)',
   borderRadius: 22,
-  boxShadow: 'inset 0 1px 0 var(--line), 0 18px 42px -30px rgba(0,0,0,.78)',
+  boxShadow: '0 0 0 1px var(--line), var(--shadow-card)',
 };
 const CARD = 'admin-surface';
 const FIELD =
   'w-full rounded-xl border border-line bg-[var(--field)] px-3.5 py-3 text-[14px] text-fg placeholder:text-fg-3 transition focus:border-[var(--st-ring)] focus:outline-none focus:ring-2 focus:ring-neon-lime/15';
-const LABEL = 'st-kicker mb-2 block text-[9px] text-fg-3';
-const LIME_BUTTON = { background: 'var(--st-primary)', color: 'var(--st-on-primary)', borderRadius: 14 };
+const LABEL = 'mb-2 block text-[13px] font-semibold text-fg-2';
 
 /** The usual flat fee per shoot while Stelli is getting started. */
 const DEFAULT_PAYOUT = 50;
@@ -212,14 +210,14 @@ export function PayCreatorPanel({ lensmen }) {
           </p>
         )}
 
-        <Button
+        <button
+          type="button"
           onClick={startPay}
           disabled={!valid || pay.isPending || Boolean(pending)}
-          className="mt-6 w-full st-kicker font-semibold"
-          style={LIME_BUTTON}
+          className="st-btn st-btn--primary st-btn--block mt-6"
         >
           {pay.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : `Pay ${money(amount || 0)}`}
-        </Button>
+        </button>
 
         {decision && (
           <div className="mt-5 border border-line-2 p-4" style={{ borderRadius: 16 }}>
@@ -398,18 +396,18 @@ export function OneOffChargePanel() {
           />
         </div>
 
-        <Button
+        <button
+          type="button"
           onClick={() => {
             setError('');
             setLink('');
             create.mutate();
           }}
           disabled={!(Number(amount) >= 1) || create.isPending}
-          className="mt-6 w-full st-kicker font-semibold"
-          style={LIME_BUTTON}
+          className="st-btn st-btn--primary st-btn--block mt-6"
         >
           {create.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create payment link'}
-        </Button>
+        </button>
 
         {error && (
           <p className="text-[13px] mt-4" style={{ color: 'var(--danger)' }}>{error}</p>
@@ -417,22 +415,20 @@ export function OneOffChargePanel() {
 
         {link && (
           <div className="mt-5 flex flex-wrap gap-2">
-            <Button
+            <button
+              type="button"
               onClick={() => copy(link)}
-              variant="outline"
-              className="flex-1 st-kicker border-line text-fg-2 bg-transparent hover:bg-fill-2 hover:text-fg"
-              style={{ borderRadius: 14 }}
+              className="st-btn st-btn--outline flex-1"
             >
               <Copy className="w-4 h-4" /> {copied ? 'Copied' : 'Copy link'}
-            </Button>
-            <Button
+            </button>
+            <button
+              type="button"
               onClick={() => window.open(link, '_blank', 'noopener')}
-              variant="outline"
-              className="flex-1 st-kicker border-line text-fg-2 bg-transparent hover:bg-fill-2 hover:text-fg"
-              style={{ borderRadius: 14 }}
+              className="st-btn st-btn--outline flex-1"
             >
               <ExternalLink className="w-4 h-4" /> Open and pay
-            </Button>
+            </button>
           </div>
         )}
       </div>

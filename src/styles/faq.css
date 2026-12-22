@@ -90,7 +90,8 @@
 
 .fq-chat__head { display: flex; align-items: center; gap: 12px; padding: 20px 20px 16px 24px; border-bottom: 1px solid var(--chat-line); }
 .fq-chat__avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--fc-lime); color: var(--st-ink); }
-.fq-chat__avatar .fc-logo { width: 30px; }
+.fq-chat__avatar { background: hsl(var(--ink)); box-shadow: inset 0 0 0 1px var(--line-2); }
+.fq-chat__avatar .chrome-star { animation: none; }
 .fq-chat__who { min-width: 0; }
 .fq-chat__name { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
 .fq-chat__ai { font-size: 10px; font-weight: 750; letter-spacing: .08em; padding: 3px 6px; border-radius: 6px; background: var(--chat-fill-2); color: var(--chat-fg-2); }

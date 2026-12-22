@@ -40,8 +40,7 @@ export default function CreatorHoldButton({ lensman }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-[44px] border border-line px-3 text-[12px] font-medium text-fg-2 transition-colors hover:bg-fill-2 hover:text-fg"
-        style={{ borderRadius: 16 }}
+        className="st-btn st-btn--ghost st-btn--sm"
       >
         {onHold ? 'Lift hold' : 'Put on hold'}
       </button>

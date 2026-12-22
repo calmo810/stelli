@@ -1,0 +1,206 @@
+/*
+ * The creator card, on the home rail and the browse grid.
+ *
+ * One photo, one caption line, one button. Only the photo leans toward the
+ * cursor; the words and the button stay flat on the glass so they are always
+ * sharp. (They used to be pushed forward in 3D, which blurred the text and slid
+ * everything toward the card's edges.)
+ *
+ * With a mouse, the Quick look bar rises in under the caption when the card
+ * lights up. On touch there is no hover, so it is a small glass pill up top.
+ */
+
+.cc {
+  --cc-r: 24px;
+  --cc-pad: 18px;
+  --cc-ease: cubic-bezier(.22, 1, .36, 1);
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--cc-r);
+  perspective: 1100px;
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s var(--cc-ease), transform .8s var(--cc-ease);
+}
+.cc.is-in { opacity: 1; transform: none; }
+
+.cc__link { position: absolute; inset: 0; display: block; border-radius: inherit; }
+.cc__link:focus-visible { outline: 2px solid var(--acc); outline-offset: 4px; }
+
+/* ---------- photo ---------- */
+.cc__photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--st-card);
+  box-shadow: inset 0 0 0 1px var(--line), 0 18px 40px -26px rgba(0, 0, 0, .8);
+  transition: transform .5s var(--cc-ease), box-shadow .5s var(--cc-ease);
+}
+.cc.is-on .cc__photo { box-shadow: 0 0 0 1.5px var(--acc), 0 30px 60px -34px var(--acc), 0 24px 48px -28px rgba(0, 0, 0, .8); }
+
+.cc__shot {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transform: scale(1.01);
+  transition: opacity .7s ease, transform 1.8s var(--cc-ease);
+}
+.cc__shot.is-current { opacity: 1; }
+.cc.is-on .cc__shot.is-current { transform: scale(1.06); }
+
+/* Clear over the work, dark only where the words sit. */
+.cc__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 12, 26, .28) 0%, transparent 18%, transparent 48%, rgba(8, 12, 26, .62) 76%, rgba(8, 12, 26, .92) 100%);
+}
+.cc__scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(8, 12, 26, .8) 100%);
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+
+/* ---------- story bars ---------- */
+.cc__bars {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: var(--cc-pad);
+  right: var(--cc-pad);
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.cc.is-on .cc__bars { opacity: 1; }
+.cc__bars span { flex: 1; height: 2.5px; overflow: hidden; border-radius: 9px; background: rgba(255, 255, 255, .3); }
+.cc__bars i { display: block; height: 100%; border-radius: inherit; background: #fff; }
+
+/* ---------- caption ---------- */
+.cc__caption {
+  position: absolute;
+  z-index: 3;
+  left: var(--cc-pad);
+  right: var(--cc-pad);
+  bottom: var(--cc-pad);
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  transition: transform .5s var(--cc-ease);
+}
+.cc__face {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--fill-2);
+  box-shadow: 0 0 0 2px hsl(var(--ink)), 0 0 0 3.5px var(--acc);
+}
+.cc__face img { width: 100%; height: 100%; object-fit: cover; }
+.cc__initial { display: grid; width: 100%; height: 100%; place-items: center; font-family: var(--font-display); font-size: 20px; line-height: 1; color: var(--fg-2); }
+.cc__words { min-width: 0; flex: 1; }
+.cc__name {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .08em;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(21px, 1.75vw, 25px);
+  font-weight: 500;
+  letter-spacing: -.018em;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cc__tag {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, .74);
+  font-size: 13px;
+  letter-spacing: -.005em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- quick look ---------- */
+.cc__look {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cc__look svg { flex: none; width: 16px; height: 16px; stroke-width: 2.2; }
+.cc__look:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+
+/* Touch: a glass pill, clear of the caption, with a full-size tap area. */
+.cc__look {
+  top: 14px;
+  right: 14px;
+  height: 38px;
+  padding: 0 15px 0 13px;
+  border-radius: 999px;
+  background: rgba(8, 12, 26, .5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+  color: #fff;
+  font-size: 13px;
+}
+.cc__look::after { content: ''; position: absolute; inset: -5px; }
+.cc__look:active { background: #fff; color: hsl(var(--ink)); }
+
+/* Mouse: a solid bar on the card's own margins that rises in with the caption. */
+@media (hover: hover) and (pointer: fine) {
+  .cc__look {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 14px;
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .7);
+    color: hsl(var(--ink));
+    font-size: 14.5px;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .3s ease, transform .5s var(--cc-ease), background-color .2s ease;
+  }
+  .cc__look::after { content: none; }
+  .cc__look svg { transition: transform .4s var(--cc-ease); }
+  .cc__look:hover { background: hsl(var(--neon-lime)); }
+  .cc__look:hover svg { transform: scale(1.14); }
+  .cc.is-on .cc__look { opacity: 1; transform: none; }
+  .cc.is-on .cc__caption { transform: translateY(-58px); }
+  .cc.is-on .cc__scrim::after { opacity: 1; }
+}
+
+@media (max-width: 640px) {
+  .cc { --cc-r: 22px; --cc-pad: 16px; }
+  .cc__face { width: 44px; height: 44px; }
+  .cc__caption { gap: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc { opacity: 1; transform: none; }
+}

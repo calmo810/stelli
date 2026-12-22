@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MessageCircle, RefreshCw, Sparkles } from 'lucide-react';
+import { RefreshCw, Sparkles } from 'lucide-react';
 
 const when = (iso) => {
   const d = new Date(iso);
@@ -32,42 +32,28 @@ export default function AdminFaqQuestions() {
 
   return (
     <div className="space-y-5">
-      <section className="admin-surface flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
-        <div>
-          <p className="admin-kicker st-kicker"><MessageCircle className="h-3 w-3" aria-hidden="true" /> Client signal</p>
-          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-fg">FAQ conversations</h2>
-          <p className="mt-2 text-[13px] text-fg-3">See what clients ask, and spot gaps in the concierge’s answers.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <span className="rounded-full border border-line bg-[var(--field)] px-3 py-2 text-[11px] text-fg-3">{rows.length} questions</span>
-          <span className="rounded-full border border-line bg-[var(--field)] px-3 py-2 text-[11px] text-fg-3">{visitors} visitors</span>
-          {missed > 0 && <span className="rounded-full border border-[var(--chip-magenta-fg)] bg-[var(--chip-magenta-bg)] px-3 py-2 text-[11px] text-danger">{missed} need attention</span>}
-        </div>
-      </section>
-
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-fill p-1.5">
+        <div className="st-seg" role="group" aria-label="Which questions">
           {[
-            ['all', 'All questions'],
-            ['missed', 'Needs attention'],
+            ['all', `All ${rows.length}`],
+            ['missed', `Missed ${missed}`],
           ].map(([value, label]) => (
             <button
               key={value}
               type="button"
               onClick={() => setFilter(value)}
-              className={'rounded-xl px-3.5 py-2 text-[11px] font-semibold transition ' + (
-                filter === value ? 'bg-neon-lime text-ink' : 'text-fg-3 hover:bg-fill-2 hover:text-fg'
-              )}
+              aria-pressed={filter === value}
             >
               {label}
             </button>
           ))}
         </div>
 
+        <p className="ml-auto text-[13.5px] text-fg-3">{visitors} visitor{visitors === 1 ? '' : 's'}</p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="inline-flex items-center gap-2 rounded-xl border border-line px-3.5 py-2.5 text-[11px] font-semibold text-fg-2 transition hover:border-line-2 hover:bg-fill-2 hover:text-fg"
+          className="st-btn st-btn--outline st-btn--sm"
         >
           <RefreshCw className={'h-3.5 w-3.5 ' + (isFetching ? 'animate-spin' : '')} aria-hidden="true" />
           {isFetching ? 'Refreshing…' : 'Refresh'}

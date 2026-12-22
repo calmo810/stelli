@@ -1,82 +1,53 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
-const TILES = [
+const DOORS = [
   {
     to: '/creators',
-    word: 'I need photos.',
-    line: 'Pick a creator. Get a private quote.',
+    tone: 'lime',
+    word: 'need',
     cta: 'Find a creator',
-    hi: 'hsl(var(--neon-lime))',
-    glow: 'hsl(var(--neon-lime) / 0.35)',
-    delay: '0s',
+    line: 'Pick someone. Get a private quote.',
   },
   {
     to: '/register?role=creator',
-    word: 'I take photos.',
-    line: 'Get booked. Get paid on delivery.',
+    tone: 'cyan',
+    word: 'take',
     cta: 'Apply to join',
-    hi: 'hsl(var(--neon-cyan))',
-    glow: 'hsl(var(--neon-cyan) / 0.35)',
-    delay: '0s',
+    line: 'Get booked. Get paid on delivery.',
   },
 ];
 
-/** Two doors: a lime tile and a cyan tile, lit from the bottom edge. */
+/** Two doors: one for people who need photos, one for people who take them. */
 export default function TwoDoors() {
   return (
-    <section className="max-w-[1040px] mx-auto px-3 sm:px-5 md:px-10 py-[40px] md:py-[56px]">
-      <h2
-        className="text-center font-display font-medium leading-[1.08] tracking-[-0.02em] text-fg-2"
-        style={{ fontSize: 'clamp(22px, 2.6vw, 34px)' }}
-      >
-        Which one are you?
-      </h2>
-
-      <div className="mt-6 md:mt-7 grid grid-cols-2 gap-2 md:gap-[14px]">
-        {TILES.map((tile) => (
+    <section className="home-sec" aria-label="Which one are you?">
+      <div className="doors">
+        {DOORS.map((door) => (
           <Link
-            key={tile.to}
-            to={tile.to}
+            key={door.to}
+            to={door.to}
+            className={`group door door--${door.tone}`}
             onPointerMove={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
               event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`);
               event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`);
             }}
-            className="group depth relative flex flex-col items-center justify-center text-center overflow-hidden rounded-[18px] md:rounded-3xl px-2.5 py-6 md:px-6 md:py-8 min-h-[210px] md:min-h-[290px] transition-transform duration-700 ease-st hover:-translate-y-1.5"
-            style={{
-              background: [
-                `radial-gradient(80% 60% at 50% 100%, ${tile.glow}, transparent 70%)`,
-                'linear-gradient(180deg, hsl(var(--surface-2)), hsl(var(--surface)) 60%)',
-              ].join(', '),
-            }}
           >
             <span aria-hidden className="sheen" />
-            <p
-              className="stelli-shimmer font-display font-medium tracking-[-0.03em] leading-[1.05] pb-[.06em]"
-              style={{
-                fontSize: 'clamp(26px, 4vw, 56px)',
-                '--shimmer-hi': tile.hi,
-                '--shimmer-spread': '30px',
-                animationDelay: tile.delay,
-              }}
-            >
-              {tile.word}
+            <p className="door__word">
+              I <em>{door.word}</em> photos.
             </p>
-
-            <p
-              className="mt-2.5 text-fg max-w-[300px] leading-[1.4]"
-              style={{ fontSize: 'clamp(13px, 1.3vw, 17px)' }}
-            >
-              {tile.line}
-            </p>
-
-            <span
-              className="mt-4 inline-flex items-center rounded-[980px] font-medium text-ink whitespace-nowrap text-[12px] px-3.5 py-2 md:text-[14px] md:px-[18px] md:py-[9px] transition-transform duration-300 group-hover:scale-[1.04]"
-              style={{ background: tile.hi }}
-            >
-              {tile.cta}
-            </span>
+            <div className="door__foot">
+              <p className="door__line">
+                <b>{door.cta}</b>
+                {door.line}
+              </p>
+              <span aria-hidden className="door__go">
+                <ArrowRight />
+              </span>
+            </div>
           </Link>
         ))}
       </div>

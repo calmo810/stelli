@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 const SURFACE = {
   background: 'var(--st-card)',
   borderRadius: 22,
-  boxShadow: 'inset 0 1px 0 var(--line), 0 18px 42px -30px rgba(0,0,0,.78)',
+  boxShadow: '0 0 0 1px var(--line), var(--shadow-card)',
 };
 
 const OUTCOME_TONE = { ok: 'lime', refused: 'cyan', failed: 'magenta' };
@@ -62,7 +62,7 @@ export default function AdminActivity() {
       {entries.map((entry) => {
         const tone = OUTCOME_TONE[entry.outcome] || 'cyan';
         return (
-          <li key={entry.id} className="border border-line p-4" style={SURFACE}>
+          <li key={entry.id} className="p-4 sm:p-5" style={SURFACE}>
             <p className="text-[14px] leading-relaxed text-fg">{entry.summary || entry.action}</p>
             <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 st-kicker text-fg-3">
               <span>{when(entry.at)}</span>

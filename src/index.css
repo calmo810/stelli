@@ -557,32 +557,9 @@
   30%, 100% { background-position: -20% 0; }
 }
 
-/* A bright band sweeping across a word, for the two doors. */
-@keyframes stelliShimmer {
-  from { background-position: 105% center, 0 0; }
-  to { background-position: -5% center, 0 0; }
-}
-
-.stelli-shimmer {
-  background-image: linear-gradient(90deg, transparent calc(50% - var(--shimmer-spread, 30px)), var(--shimmer-hi), transparent calc(50% + var(--shimmer-spread, 30px))), linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72));
-  background-size: 250% 100%, auto;
-  background-repeat: no-repeat, padding-box;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-  animation: stelliShimmer 2.6s linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stelli-img { filter: none; transform: none; }
   .chrome-star, .chrome-star__body, .chrome-star__img, .chrome-star__glint { animation: none; }
-  .stelli-shimmer {
-    background: none;
-    color: #fff;
-    -webkit-text-fill-color: #fff;
-    animation: none;
-  }
 }
 
 /* The footer's 一期一会: a dot that breathes, and a note that rises into place. */
@@ -611,36 +588,7 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Admin workspace: the same paper-on-ink system, with one dark hero card. */
-.admin-shell {
-  position: relative;
-  isolation: isolate;
-  background: hsl(var(--ink));
-}
-
-.admin-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: var(--r-lg);
-  background:
-    radial-gradient(520px 260px at 82% 14%, hsl(var(--neon-cyan) / .20), transparent 62%),
-    radial-gradient(460px 300px at 8% 100%, hsl(var(--neon-lime) / .13), transparent 66%),
-    linear-gradient(160deg, #16223f 0%, var(--st-ink) 70%);
-}
-
-.admin-hero::after {
-  content: '';
-  position: absolute;
-  inset: auto -8% -54% auto;
-  width: 300px;
-  height: 300px;
-  border: 1px solid hsl(var(--neon-lime) / .19);
-  border-radius: 50%;
-  box-shadow: 0 0 0 34px hsl(var(--neon-lime) / .035), 0 0 0 68px hsl(var(--neon-lime) / .025);
-  pointer-events: none;
-}
-
+/* Admin cards, shared by the founder dashboard's rooms (see styles/founder.css). */
 .admin-surface {
   border-radius: var(--r-md);
   background: var(--st-card);
@@ -654,29 +602,6 @@
 .admin-surface--interactive:hover {
   transform: translateY(-2px);
   box-shadow: 0 0 0 1px var(--line-2), 0 22px 44px -22px rgba(10, 18, 38, .4);
-}
-
-.admin-tabbar {
-  display: flex;
-  gap: 2px;
-  overflow-x: auto;
-  padding: 4px;
-  border-radius: var(--r-pill);
-  background: var(--fill);
-  scrollbar-width: none;
-}
-
-.admin-tabbar::-webkit-scrollbar { display: none; }
-
-.admin-tab {
-  min-height: 42px;
-  border-radius: var(--r-pill);
-  color: var(--fg-2);
-}
-
-.admin-tab[data-state='active'] {
-  color: var(--st-on-primary);
-  background: var(--st-primary);
 }
 
 .admin-kicker {

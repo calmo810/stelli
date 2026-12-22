@@ -1,46 +1,33 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowRight, Calendar, CircleDollarSign, ClipboardCheck, DollarSign, History, LayoutDashboard, MessageCircle, Sparkles, Users } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
-import { motion } from 'framer-motion';
-import RatingDisplay from '@/components/RatingDisplay';
+import FounderShell, { RoomHead, RoomTabs, VIEWS } from '@/components/admin/FounderShell';
+import FounderToday, { NeedsList } from '@/components/admin/FounderToday';
+import FounderShoots from '@/components/admin/FounderShoots';
+import FounderCreators from '@/components/admin/FounderCreators';
 import { PayCreatorPanel, OneOffChargePanel } from '@/components/admin/FounderPayments';
-import AdminOverview from '@/components/admin/AdminOverview';
 import AdminApplications from '@/components/admin/AdminApplications';
 import AdminFaqQuestions from '@/components/admin/AdminFaqQuestions';
 import FounderQueueList from '@/components/admin/FounderQueueList';
 import AdminActivity from '@/components/admin/AdminActivity';
 import DataFixCard from '@/components/admin/DataFixCard';
-import CreatorHoldButton from '@/components/admin/CreatorHoldButton';
+import useCurrentUser from '@/hooks/useCurrentUser';
 import { founderQueue } from '@/lib/founderQueue';
+import { STAGES, feesEarned, heldForClients, needsYou, stageCounts, upcomingShoots, weeklyFees } from '@/lib/founderToday';
 
-const SURFACE = {
-  background: 'var(--st-card)',
-  borderRadius: 22,
-  boxShadow: 'inset 0 1px 0 var(--line), 0 18px 42px -30px rgba(0,0,0,.78)',
-};
-const CARD = 'admin-surface';
-
-function Pill({ children, tone = 'cyan' }) {
-  const color = `var(--chip-${tone}-fg)`;
-  return (
-    <span
-      className="st-kicker inline-flex rounded-full px-2.5 py-1.5 text-[8px] font-semibold"
-      style={{ background: `var(--chip-${tone}-bg)`, color }}
-    >
-      {children}
-    </span>
-  );
-}
-
+/**
+ * The founder dashboard. Six rooms on one address: Today, Needs you, Shoots,
+ * Creators, Money and Log. The open room lives in the address bar
+ * (/admin?view=creators&tab=applications), so back, refresh and links all work.
+ */
 export default function AdminDashboard() {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = useState('overview');
-  const [creatorSearch, setCreatorSearch] = useState('');
-  const [bookingSearch, setBookingSearch] = useState('');
-  const [bookingStatus, setBookingStatus] = useState('all');
+  const { user } = useCurrentUser();
+  const [params] = useSearchParams();
+  const view = VIEWS.some((item) => item.view === params.get('view')) ? params.get('view') : 'today';
+  const tab = params.get('tab') || '';
+  const stage = STAGES.some((item) => item.key === params.get('stage')) ? params.get('stage') : '';
 
   const { data: lensmen = [], isLoading: loadingLensmen, isError: lensmenError } = useQuery({
     queryKey: ['admin-lensmen'],
@@ -79,184 +66,72 @@ export default function AdminDashboard() {
     },
   });
 
-  // One combined queue: everything waiting on a founder, most urgent first.
-  const heldFunds = useMemo(() => founderQueue(bookings, Date.now(), strays), [bookings, strays]);
-  const approved = lensmen.filter(l => l.status === 'approved');
-  const pendingApplications = lensmen.filter((lensman) => lensman.status === 'pending');
-  const filteredCreators = useMemo(() => {
-    const term = creatorSearch.trim().toLowerCase();
-    return approved.filter((lensman) =>
-      !term || [lensman.display_name, ...(lensman.neighborhoods || []), ...(lensman.specialties || [])]
-        .some((value) => String(value || '').toLowerCase().includes(term))
-    );
-  }, [approved, creatorSearch]);
-  const bookingStatuses = [...new Set(bookings.map((booking) => booking.status).filter(Boolean))];
-  const filteredBookings = useMemo(() => {
-    const term = bookingSearch.trim().toLowerCase();
-    return bookings.filter((booking) => {
-      const matchesStatus = bookingStatus === 'all' || booking.status === bookingStatus;
-      const matchesSearch = !term || [booking.client_name, booking.lensman_name, booking.event_type, booking.event_date]
-        .some((value) => String(value || '').toLowerCase().includes(term));
-      return matchesStatus && matchesSearch;
-    });
-  }, [bookings, bookingSearch, bookingStatus]);
-  // Stelli's fees on bookings that have paid out: what the client was charged
-  // (less tax and refunds) minus what the creator kept. Not the booking volume.
-  const feesEarned = bookings
-    .filter((b) => b.payment_status === 'released')
-    .reduce(
-      (sum, b) =>
-        sum +
-        (Number(b.amount_charged || 0) - Number(b.tax_amount || 0) - Number(b.refund_amount || 0)) -
-        (Number(b.creator_payout || 0) - Number(b.reversal_amount_done || 0)),
-      0
-    );
-  const feesEarnedLabel = Math.max(0, feesEarned).toLocaleString('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const approved = useMemo(() => lensmen.filter((l) => l.status === 'approved'), [lensmen]);
+  const pending = useMemo(() => lensmen.filter((l) => l.status === 'pending'), [lensmen]);
+  // Everything waiting on a founder about a booking or its money, most urgent first.
+  const queue = useMemo(() => founderQueue(bookings, Date.now(), strays), [bookings, strays]);
+  const needs = useMemo(() => needsYou({ queue, applications: pending, creators: approved }), [queue, pending, approved]);
+  const people = needs.filter((item) => item.kind !== 'booking');
+  const today = useMemo(
+    () => ({
+      stages: stageCounts(bookings),
+      weeks: weeklyFees(bookings),
+      total: feesEarned(bookings),
+      held: heldForClients(bookings),
+      upcoming: upcomingShoots(bookings),
+    }),
+    [bookings]
+  );
 
-  const stats = [
-    { icon: Users, label: 'Active creators', value: approved.length, color: 'var(--st-accent)', people: approved.slice(0, 4) },
-    { icon: Calendar, label: 'Total bookings', value: bookings.length, color: 'var(--danger)' },
-    { icon: DollarSign, label: 'Fees earned', value: feesEarnedLabel, color: 'var(--st-accent)' },
-    { icon: ClipboardCheck, label: 'Awaiting review', value: loadingLensmen ? '—' : pendingApplications.length, color: 'var(--st-accent)' },
-  ];
+  const firstName = String(user?.full_name || '').trim().split(/\s+/)[0] || 'there';
 
   return (
-    <div className="admin-shell min-h-screen">
-      <div className="st-wrap st-wrap--wide pb-16 pt-3"><div className="st-sheet st-paper">
-        <motion.section
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="admin-hero st-card--ink p-6 sm:p-8 lg:p-10"
-        >
-          <div className="relative z-10 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="admin-kicker st-kicker"><Sparkles className="h-3 w-3" aria-hidden="true" /> Internal command center</p>
-              <h1 className="mt-5 text-fg font-semibold leading-[0.9] tracking-[-0.055em]" style={{ fontSize: 'clamp(42px, 6vw, 78px)' }}>
-                Stelli <span className="text-accent2">operations.</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-fg-3">
-                A focused workspace for approvals, bookings, payouts, and the day-to-day running of the marketplace.
-              </p>
-              <p className="mt-3 text-[12px] text-fg-3">
-                This page can move money. Keep two-factor sign-in on for this account.{' '}
-                <a href="/mfa?returnTo=%2Fadmin" className="underline underline-offset-4 hover:text-fg">Set up or check</a>
-              </p>
-            </div>
+    <FounderShell user={user} active={view} counts={{ needs: needs.length, creators: pending.length }}>
+      {view === 'today' && (
+        <FounderToday
+          {...today}
+          firstName={firstName}
+          needs={needs}
+          creators={approved}
+          loading={loadingBookings || loadingLensmen}
+        />
+      )}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('applications')}
-              className="group relative z-10 flex min-w-[245px] items-center justify-between rounded-[20px] border border-line-2 bg-[var(--chip-cyan-bg)] p-4 text-left transition hover:border-line-2 hover:bg-[var(--chip-cyan-bg)]"
-            >
-              <span>
-                <span className="st-kicker text-accent2">Next up</span>
-                <span className="mt-2 block text-[14px] font-semibold text-fg">
-                  {pendingApplications.length ? pendingApplications.length + ' creator application' + (pendingApplications.length === 1 ? '' : 's') + ' waiting' : 'Review queue is clear'}
-                </span>
-              </span>
-              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-neon-cyan text-ink transition-transform group-hover:translate-x-1">
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </button>
-          </div>
-        </motion.section>
+      {view === 'needs' && (
+        <div className="arch-tab ct fd">
+          <RoomHead title="Needs you" lede="Money and bookings only you can settle come first." />
+          {(queue.length > 0 || people.length === 0) && <FounderQueueList bookings={bookings} strays={strays} />}
+          {people.length > 0 && (
+            <section className={`ct-card ${queue.length ? 'fd-after' : ''}`} aria-label="Creators waiting on you">
+              <NeedsList items={people} />
+            </section>
+          )}
+        </div>
+      )}
 
-        <section className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Marketplace statistics">
-          {stats.map((stat, i) => (
-            <div key={i} className={CARD + ' admin-surface--interactive min-h-[154px] p-5'} style={SURFACE}>
-              <div className="flex items-start justify-between gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-2xl" style={{ background: stat.color.replace('))', ') / 0.12)'), color: stat.color }}>
-                  <stat.icon className="h-4 w-4" strokeWidth={1.8} />
-                </span>
-                {stat.people ? (
-                  <div className="flex items-center justify-end pl-3" aria-label="Active creator profiles">
-                    {stat.people.length ? stat.people.map((creator, index) => (
-                      creator.profile_image ? (
-                        <img
-                          key={creator.id}
-                          src={creator.profile_image}
-                          alt={creator.display_name || 'Creator'}
-                          title={creator.display_name || 'Creator'}
-                          className="-ml-3 h-9 w-9 rounded-full border-2 border-[hsl(var(--surface-2))] object-cover first:ml-0"
-                          style={{ zIndex: stat.people.length - index }}
-                        />
-                      ) : (
-                        <span
-                          key={creator.id}
-                          title={creator.display_name || 'Creator'}
-                          className="-ml-3 grid h-9 w-9 place-items-center rounded-full border-2 border-[hsl(var(--surface-2))] bg-fill-2 text-[10px] font-semibold text-accent2 first:ml-0"
-                          style={{ zIndex: stat.people.length - index }}
-                        >
-                          {(creator.display_name || 'C').slice(0, 1).toUpperCase()}
-                        </span>
-                      )
-                    )) : (
-                      <span className="st-kicker text-fg-3">No profiles yet</span>
-                    )}
-                  </div>
-                ) : (
-                  <span className="st-kicker text-fg-3">Live</span>
-                )}
-              </div>
-              <p className="mt-6 text-4xl font-semibold leading-none text-fg">{stat.value}</p>
-              <p className="mt-2 st-kicker text-fg-3">{stat.label}</p>
-              {stat.people && stat.people.length > 0 && (
-                <p className="mt-3 text-[11px] text-fg-3">The faces in your marketplace</p>
-              )}
-            </div>
-          ))}
-        </section>
+      {view === 'shoots' && (
+        <FounderShoots bookings={bookings} stage={stage} loading={loadingBookings} error={bookingsError} />
+      )}
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-8">
-          <TabsList className="admin-tabbar mb-8 h-auto w-full justify-start">
-            <TabsTrigger value="overview" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <LayoutDashboard className="h-3.5 w-3.5" /> Overview
-            </TabsTrigger>
-            <TabsTrigger value="applications" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <ClipboardCheck className="h-3.5 w-3.5" /> Applications <span className="rounded-full bg-[var(--field)] px-1.5 py-0.5">{pendingApplications.length}</span>
-            </TabsTrigger>
-            <TabsTrigger value="lensmen" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <Users className="h-3.5 w-3.5" /> Creators <span className="rounded-full bg-[var(--field)] px-1.5 py-0.5">{approved.length}</span>
-            </TabsTrigger>
-            <TabsTrigger value="bookings" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <Calendar className="h-3.5 w-3.5" /> Bookings <span className="rounded-full bg-[var(--field)] px-1.5 py-0.5">{bookings.length}</span>
-            </TabsTrigger>
-            <TabsTrigger value="flagged" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <CircleDollarSign className="h-3.5 w-3.5" /> Needs you <span className="rounded-full bg-[var(--field)] px-1.5 py-0.5">{heldFunds.length}</span>
-            </TabsTrigger>
-            <TabsTrigger value="pay" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <DollarSign className="h-3.5 w-3.5" /> Pay creators
-            </TabsTrigger>
-            <TabsTrigger value="charge" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <DollarSign className="h-3.5 w-3.5" /> Payments
-            </TabsTrigger>
-            <TabsTrigger value="faq" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <MessageCircle className="h-3.5 w-3.5" /> FAQ chat
-            </TabsTrigger>
-            <TabsTrigger value="activity" className="admin-tab shrink-0 gap-2 px-4 st-kicker">
-              <History className="h-3.5 w-3.5" /> Activity
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="overview">
-            <AdminOverview
-              activeCreators={approved.length}
-              pendingCount={pendingApplications.length}
-              bookingCount={bookings.length}
-              heldCount={heldFunds.length}
-              bookings={bookings}
-              isLoading={loadingBookings}
-              onOpenTab={setActiveTab}
+      {view === 'creators' && (
+        <div className="arch-tab ct fd">
+          <RoomHead
+            title="Creators"
+            lede={tab === 'applications' ? 'Look at the person and their work, then make one clear call.' : 'Everyone clients can find and book right now.'}
+          >
+            <RoomTabs
+              view="creators"
+              label="Creators"
+              value={tab === 'applications' ? 'applications' : 'live'}
+              tabs={[
+                { key: 'live', label: 'Live', count: approved.length },
+                { key: 'applications', label: 'Applications', count: pending.length },
+              ]}
             />
-          </TabsContent>
-
-          <TabsContent value="applications">
+          </RoomHead>
+          {tab === 'applications' ? (
             <AdminApplications
-              applications={pendingApplications}
+              applications={pending}
               contacts={creatorContacts}
               isLoading={loadingLensmen || loadingContacts}
               isError={lensmenError || contactsError}
@@ -265,160 +140,62 @@ export default function AdminDashboard() {
               saveError={reviewApplication.isError}
               onDecision={(application, status) => reviewApplication.mutate({ lensmanId: application.id, status })}
             />
-          </TabsContent>
+          ) : (
+            <FounderCreators creators={approved} loading={loadingLensmen} error={lensmenError} />
+          )}
+        </div>
+      )}
 
-          <TabsContent value="pay">
-            <PayCreatorPanel lensmen={lensmen} />
-          </TabsContent>
+      {view === 'money' && (
+        <div className="arch-tab ct fd">
+          <RoomHead title="Money" lede="Pay someone directly, or take a payment outside a booking.">
+            <RoomTabs
+              view="money"
+              label="Money"
+              value={tab === 'charge' ? 'charge' : 'pay'}
+              tabs={[
+                { key: 'pay', label: 'Pay a creator' },
+                { key: 'charge', label: 'Take a payment' },
+              ]}
+            />
+          </RoomHead>
+          {tab === 'charge' ? <OneOffChargePanel /> : <PayCreatorPanel lensmen={lensmen} />}
+          {/* On a laptop the rail says this. */}
+          <p className="fd-reminder lg:hidden">
+            This page can move money. Keep two-factor sign-in on. <Link to="/mfa?returnTo=%2Fadmin">Check it</Link>
+          </p>
+        </div>
+      )}
 
-          <TabsContent value="charge">
-            <OneOffChargePanel />
-          </TabsContent>
-
-          <TabsContent value="faq">
+      {view === 'log' && (
+        <div className="arch-tab ct fd">
+          <RoomHead
+            title="Log"
+            lede={tab === 'activity' ? 'What was done here, by whom, and how it ended.' : 'What people ask Stelli, and where the answers fall short.'}
+          >
+            <RoomTabs
+              view="log"
+              label="Log"
+              value={tab === 'activity' ? 'activity' : 'questions'}
+              tabs={[
+                { key: 'questions', label: 'Questions' },
+                { key: 'activity', label: 'Activity' },
+              ]}
+            />
+          </RoomHead>
+          {tab === 'activity' ? (
+            <>
+              <AdminActivity />
+              <details className="fd-tools">
+                <summary>Maintenance</summary>
+                <DataFixCard />
+              </details>
+            </>
+          ) : (
             <AdminFaqQuestions />
-          </TabsContent>
-
-          <TabsContent value="activity">
-            <DataFixCard />
-            <AdminActivity />
-          </TabsContent>
-
-          <TabsContent value="lensmen" className="space-y-5">
-            <section className="admin-surface flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
-              <div>
-                <p className="admin-kicker st-kicker"><Users className="h-3 w-3" aria-hidden="true" /> Marketplace talent</p>
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight text-fg">Active creators</h2>
-                <p className="mt-2 text-[13px] text-fg-3">The people clients can currently discover and book.</p>
-              </div>
-              <label className="relative block w-full sm:max-w-[330px]">
-                <span className="sr-only">Search active creators</span>
-                <input
-                  type="search"
-                  value={creatorSearch}
-                  onChange={(event) => setCreatorSearch(event.target.value)}
-                  placeholder="Search name, specialty, or area…"
-                  className="w-full rounded-2xl border border-line bg-[var(--field)] px-4 py-3 text-[13px] text-fg placeholder:text-fg-3 transition focus:border-[var(--st-ring)] focus:outline-none focus:ring-2 focus:ring-neon-lime/15"
-                />
-              </label>
-            </section>
-
-            {lensmenError ? (
-              <p role="alert" className="rounded-2xl border border-[var(--chip-magenta-fg)] bg-[var(--chip-magenta-bg)] p-4 text-[13px] text-fg-2">Creator profiles could not be loaded. Refresh the page and try again.</p>
-            ) : loadingLensmen ? (
-              <div className="grid gap-3 md:grid-cols-2">
-                {Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-32 rounded-[22px] bg-fill" />)}
-              </div>
-            ) : filteredCreators.length ? (
-              <div className="grid gap-3 md:grid-cols-2">
-                {filteredCreators.map((creator) => (
-                  <article key={creator.id} className={CARD + ' admin-surface--interactive flex items-center gap-4 p-4 sm:p-5'} style={SURFACE}>
-                    {creator.profile_image ? (
-                      <img
-                        src={creator.profile_image}
-                        alt={creator.display_name || 'Creator'}
-                        loading="lazy"
-                        className="h-16 w-16 shrink-0 rounded-[20px] object-cover ring-1 ring-white/12"
-                      />
-                    ) : (
-                      <span className="grid h-16 w-16 shrink-0 place-items-center rounded-[20px] bg-fill-2 text-lg font-semibold text-accent2">
-                        {(creator.display_name || 'C').slice(0, 1).toUpperCase()}
-                      </span>
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-[19px] font-semibold leading-tight text-fg">{creator.display_name || 'Stelli creator'}</h3>
-                        {creator.under_review ? (
-                          <span className="st-kicker rounded-full bg-[var(--chip-magenta-bg)] px-2 py-1 text-[7px] text-danger">On hold</span>
-                        ) : (
-                          <span className="st-kicker rounded-full bg-fill-2 px-2 py-1 text-[7px] text-accent2">Live</span>
-                        )}
-                      </div>
-                      <p className="mt-2 truncate text-[12px] text-fg-3">
-                        {creator.neighborhoods?.join(' · ') || 'Area not listed'}
-                      </p>
-                      <p className="mt-1 truncate text-[12px] text-fg-3">
-                        {creator.specialties?.slice(0, 2).join(' · ') || 'Specialties not listed'}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 flex-col items-end gap-2 text-right">
-                      <div className="hidden sm:block">
-                        <RatingDisplay rating={creator.avg_rating} reviewCount={creator.review_count} />
-                        <p className="mt-2 st-kicker text-fg-3">{creator.review_count || 0} review{creator.review_count === 1 ? '' : 's'}</p>
-                      </div>
-                      <CreatorHoldButton lensman={creator} />
-                    </div>
-                  </article>
-                ))}
-              </div>
-            ) : (
-              <div className="admin-surface p-12 text-center">
-                <p className="text-[13px] text-fg-3">
-                  {approved.length ? 'No creators match that search.' : 'No approved creators yet.'}
-                </p>
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="bookings" className="space-y-3">
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <label className="relative block min-w-0 flex-1">
-                <span className="sr-only">Search bookings</span>
-                <input
-                  type="search"
-                  value={bookingSearch}
-                  onChange={(event) => setBookingSearch(event.target.value)}
-                  placeholder="Search client, creator, event, or date…"
-                  className="w-full rounded-2xl border border-line bg-[var(--field)] px-4 py-3 text-[13px] text-fg placeholder:text-fg-3 transition focus:border-[var(--st-ring)] focus:outline-none focus:ring-2 focus:ring-neon-lime/15"
-                />
-              </label>
-              <label className="block sm:w-[220px]">
-                <span className="sr-only">Filter bookings by status</span>
-                <select
-                  value={bookingStatus}
-                  onChange={(event) => setBookingStatus(event.target.value)}
-                  className="w-full rounded-2xl border border-line bg-[var(--field)] px-4 py-3 text-[13px] text-fg transition focus:border-[var(--st-ring)] focus:outline-none focus:ring-2 focus:ring-neon-lime/15"
-                >
-                  <option value="all">All statuses</option>
-                  {bookingStatuses.map((status) => <option key={status} value={status}>{status.replace(/_/g, ' ')}</option>)}
-                </select>
-              </label>
-            </div>
-            {bookingsError ? (
-              <p role="alert" className="border border-[var(--chip-magenta-fg)] p-4 text-[13px] text-fg-2">Bookings could not be loaded. Refresh the page and try again.</p>
-            ) : loadingBookings ? (
-              Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-20" />)
-            ) : filteredBookings.length > 0 ? (
-              filteredBookings.map(b => (
-                <div key={b.id} className={`${CARD} p-5 flex items-center justify-between gap-4`} style={SURFACE}>
-                  <div>
-                    <h3 className="text-[18px] font-semibold text-fg capitalize leading-tight">
-                      {b.event_type?.replace(/_/g, ' ') || 'Booking'}
-                    </h3>
-                    <p className="st-kicker text-fg-3 mt-2">
-                      {b.client_name} → {b.lensman_name} · {b.event_date}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4 shrink-0">
-                    <span className="text-[18px] font-semibold text-fg">${b.total_price || 0}</span>
-                    <Pill>{b.status?.replace(/_/g, ' ')}</Pill>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-[13px] text-center py-20 text-fg-3">
-                {bookings.length ? 'No bookings match those filters.' : 'No bookings yet.'}
-              </p>
-            )}
-          </TabsContent>
-
-          <TabsContent value="flagged">
-            <FounderQueueList bookings={bookings} strays={strays} />
-          </TabsContent>
-        </Tabs>
-      </div></div>
-    </div>
+          )}
+        </div>
+      )}
+    </FounderShell>
   );
 }

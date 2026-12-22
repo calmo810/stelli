@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import ChromeStar from '@/components/shared/ChromeStar';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUp, RotateCcw } from 'lucide-react';
 import { FAQ_THREAD, FAQ_EMAIL } from '@/lib/faqThread';
@@ -55,7 +56,7 @@ export default function AskStelli() {
     <aside className="fq-chat" aria-label="Ask Stelli">
       <div className="fq-chat__head">
         <span className="fq-chat__avatar" aria-hidden="true">
-          <span className="fc-logo" />
+          <ChromeStar variant="large" size={30} delay={1} />
         </span>
         <div className="fq-chat__who">
           <p className="fq-chat__name">

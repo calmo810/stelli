@@ -2,15 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQueryClient } from '@tanstack/react-query';
 import { founderQueue, money } from '@/lib/founderQueue';
+import { shortDate } from '@/lib/format';
 import ConfirmAction, { newActionId } from '@/components/shared/ConfirmAction';
 
 // The admin page's card look (see AdminDashboard.jsx).
 const SURFACE = {
   background: 'var(--st-card)',
   borderRadius: 22,
-  boxShadow: 'inset 0 1px 0 var(--line), 0 18px 42px -30px rgba(0,0,0,.78)',
 };
-const CARD = 'border border-line';
+const CARD = 'admin-surface';
 
 const KIND_LABEL = {
   dispute: 'Card dispute',
@@ -83,7 +83,7 @@ export default function FounderQueueList({ bookings, strays = null }) {
   };
 
   if (!queue.length) {
-    return <p className="py-20 text-center text-[13px] text-fg-3">Nothing is waiting on you.</p>;
+    return <p className="fd-empty">Nothing is waiting on you. Disputes, failed payouts and quiet requests show up here.</p>;
   }
 
   return (
@@ -95,8 +95,8 @@ export default function FounderQueueList({ bookings, strays = null }) {
           <div key={item.id} className={`${CARD} p-5 sm:p-6`} style={SURFACE}>
             <p className="st-kicker text-danger">{KIND_LABEL[item.kind] || 'Needs a look'}</p>
             <h3 className="mt-2 text-[20px] font-semibold leading-tight text-fg">{item.headline}</h3>
-            <p className="mt-2 st-kicker text-fg-3">
-              {b.client_name || 'Client'} with {b.lensman_name || 'creator'} · {b.event_date || 'no date'}
+            <p className="mt-1.5 text-[13.5px] font-medium text-fg-3">
+              {b.client_name || 'Client'} with {b.lensman_name || 'creator'} · {shortDate(b.event_date) || 'no date'}
               {Number(b.amount_charged) > 0 ? ` · charged ${money(b.amount_charged)}` : ''}
             </p>
 
@@ -121,14 +121,7 @@ export default function FounderQueueList({ bookings, strays = null }) {
                     type="button"
                     onClick={() => start(item, action)}
                     disabled={busy}
-                    className={`min-h-[48px] flex-1 px-4 text-[14px] font-semibold transition-colors disabled:opacity-50 ${
-                      action.tone === 'lime' ? '' : 'border border-line text-fg-2 hover:bg-fill-2 hover:text-fg'
-                    }`}
-                    style={
-                      action.tone === 'lime'
-                        ? { background: 'var(--st-primary)', color: 'var(--st-on-primary)', borderRadius: 14 }
-                        : { borderRadius: 14 }
-                    }
+                    className={`st-btn sm:flex-1 ${action.tone === 'lime' ? 'st-btn--ink' : 'st-btn--outline'}`}
                   >
                     {action.label}
                   </button>

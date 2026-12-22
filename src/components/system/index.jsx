@@ -96,7 +96,8 @@ export const Btn = React.forwardRef(function Btn(
     <>
       {arrow === 'start' && dot}
       {loading && <Loader2 className="animate-spin" aria-hidden />}
-      {children}
+      {/* Wrapped beside an arrow, so the CSS can tell a leading dot from a trailing one. */}
+      {arrow ? <span className="inline-flex items-center gap-[9px]">{children}</span> : children}
       {arrow && arrow !== 'start' && dot}
     </>
   );

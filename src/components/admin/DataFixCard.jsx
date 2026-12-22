@@ -7,7 +7,7 @@ import ConfirmAction from '@/components/shared/ConfirmAction';
 const SURFACE = {
   background: 'var(--st-card)',
   borderRadius: 22,
-  boxShadow: 'inset 0 1px 0 var(--line), 0 18px 42px -30px rgba(0,0,0,.78)',
+  boxShadow: '0 0 0 1px var(--line), var(--shadow-card)',
 };
 
 const LINES = [
@@ -49,7 +49,7 @@ export default function DataFixCard() {
   const total = report ? LINES.reduce((sum, [key]) => sum + Number(report[key] || 0), 0) : 0;
 
   return (
-    <section className="mb-6 border border-line p-5" style={SURFACE} aria-labelledby="data-fix-title">
+    <section className="mt-3 p-5" style={SURFACE} aria-labelledby="data-fix-title">
       <p className="st-kicker text-fg-3">Run once, right after the update goes live</p>
       <h2 id="data-fix-title" className="mt-2 text-[20px] font-semibold text-fg">
         One-time data fix

@@ -5,6 +5,7 @@ import MeetCreators from '@/components/home/MeetCreators';
 import FaqButton from '@/components/home/FaqButton';
 import StarSprinkle from '@/components/home/StarSprinkle';
 import Reveal from '@/components/shared/Reveal';
+import '@/styles/home.css';
 
 export default function Home() {
   return (
@@ -17,9 +18,11 @@ export default function Home() {
           <HeroVideo />
         </div>
       </div>
-      <Reveal><TwoDoors /></Reveal>
-      <Reveal><MeetCreators /></Reveal>
-      <Reveal><FaqButton /></Reveal>
+      <div className="home">
+        <Reveal><TwoDoors /></Reveal>
+        <Reveal><MeetCreators /></Reveal>
+        <Reveal><FaqButton /></Reveal>
+      </div>
     </div>
   );
 }

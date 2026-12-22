@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import SmoothImage from '@/components/shared/SmoothImage';
+import { Btn } from '@/components/system';
 
 // Full-bleed hero still: Elon University's main quad with the Alamance
 // Building, taken at full resolution (2460px) from the Stelli brand guide.
@@ -71,11 +71,6 @@ const CARET = {
 // Room kept clear at the top and bottom of the hero: the tab bar's height plus
 // some air on phones, a fixed margin on desktop where there is no tab bar.
 const HERO_EDGE = 'max(96px, calc(var(--tabbar-h) + 30px))';
-
-const BUTTON = {
-  borderRadius: 980,
-  padding: '15px 30px',
-};
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -205,7 +200,7 @@ export default function HeroVideo() {
         <div className="w-full max-w-[900px]">
           <h1
             className="font-display"
-            style={{ fontWeight: 500, lineHeight: 1.08, letterSpacing: '-0.015em', fontSize: 'clamp(28px, 4.8vw, 68px)' }}
+            style={{ fontWeight: 500, lineHeight: 1.08, letterSpacing: '-0.015em', fontSize: 'max(min(7.7vw, 31px), min(4.9vw, 70px))' }}
           >
             Need a photographer for
             <span className="sr-only">{` ${PHRASES.join(' ')}`}</span>
@@ -228,32 +223,12 @@ export default function HeroVideo() {
 
         <div className="flex-1 w-full max-w-[900px] flex flex-col justify-end md:justify-start">
           <div className="flex flex-wrap justify-center pt-8 md:pt-10" style={{ gap: 12 }}>
-            <Link
-              to="/creators"
-              className="label-mono text-[11px] font-semibold w-full sm:w-auto text-center transition-[transform,box-shadow] duration-500 ease-st hover:-translate-y-0.5"
-              style={{
-                ...BUTTON,
-                background: 'hsl(var(--neon-lime))',
-                color: 'hsl(var(--ink))',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,.45), 0 10px 30px -10px hsl(var(--neon-lime) / 0.55)',
-              }}
-            >
+            <Btn to="/creators" variant="lime" size="lg" arrow="end" className="w-full sm:w-auto">
               Book a creator
-            </Link>
-            <Link
-              to="/register?role=creator"
-              className="label-mono text-[11px] font-semibold w-full sm:w-auto text-center transition-colors duration-300 hover:bg-white/10"
-              style={{
-                ...BUTTON,
-                border: '1px solid rgba(255,255,255,0.3)',
-                color: '#fff',
-                background: 'rgba(255,255,255,0.04)',
-                backdropFilter: 'blur(12px) saturate(1.4)',
-                WebkitBackdropFilter: 'blur(12px) saturate(1.4)',
-              }}
-            >
+            </Btn>
+            <Btn to="/register?role=creator" size="lg" className="hero-glass w-full sm:w-auto">
               Shoot with Stelli
-            </Link>
+            </Btn>
           </div>
         </div>
       </div>

@@ -2,27 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import CreatorCard from '@/components/browse/CreatorCard';
 import QuickViewSheet from '@/components/browse/QuickViewSheet';
+import ChromeStar from '@/components/shared/ChromeStar';
+import SectionHead from '@/components/home/SectionHead';
 import { APPROVED_CREATORS_QUERY_KEY } from '@/lib/creatorBrowse';
 
-const CARD_WIDTH = 'clamp(260px, 28vw, 420px)';
-const CARD_RADIUS = 24;
-
-const HIGHLIGHT = {
-  background: 'hsl(var(--neon-lime))',
-  color: 'hsl(var(--ink))',
-  padding: '.02em .22em .06em',
-  borderRadius: 16,
-  WebkitBoxDecorationBreak: 'clone',
-  boxDecorationBreak: 'clone'
-};
-
 /**
- * The home page rail. Each card is the same creator card the browse page uses
- * — cycling gallery, portrait, rating, spots, quick view — laid out to swipe.
+ * The home page rail: the same creator card the browse page uses, laid out to
+ * swipe. Four cards fill the column on a laptop, so a short list sits in one
+ * tidy row and the arrows only show up when there is more to see.
  */
 export default function MeetCreators() {
   const trackRef = useRef(null);
@@ -58,107 +49,65 @@ export default function MeetCreators() {
     const el = trackRef.current;
     if (!el) return;
     const card = el.querySelector('[data-card]');
-    const step = (card?.offsetWidth || 320) + 16;
+    const step = (card?.offsetWidth || 320) + (parseFloat(getComputedStyle(el).columnGap) || 16);
     el.scrollBy({ left: direction * step, behavior: 'smooth' });
   };
 
+  const scrolls = !(edges.start && edges.end);
+
   return (
-    <section className="pt-[44px] md:pt-[60px] pb-0">
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 flex items-end justify-between gap-5">
-        <h2
-          className="font-display font-medium text-fg leading-[1.08] tracking-[-0.02em]"
-          style={{ fontSize: 'clamp(30px, 4.6vw, 64px)' }}>
-          
-          Meet the{' '}
-          <span className="inline-block" style={{ transform: 'rotate(-1.5deg)', marginTop: '.14em' }}>
-            <span style={HIGHLIGHT}>creators.</span>
-          </span>
-        </h2>
-        <Link
-          to="/creators"
-          className="shrink-0 text-[15px] font-medium whitespace-nowrap transition-colors hover:underline"
-          style={{ color: 'var(--st-accent)', textUnderlineOffset: 4 }}>
-          
-          See all ›
-        </Link>
-      </div>
+    <section className="home-sec" aria-labelledby="meet-title">
+      <SectionHead id="meet-title" title="Meet the" sticker="creators." to="/creators" more="See all" />
 
-      {isLoading ?
-      <div className="max-w-[1440px] mx-auto px-5 md:px-10 mt-9 flex gap-4" aria-label="Loading creators">
-          {Array(3).fill(0).map((_, i) =>
-        <Skeleton
-          key={i}
-          className="shrink-0 aspect-[4/5]"
-          style={{ width: CARD_WIDTH, borderRadius: CARD_RADIUS }} />
-
-        )}
-        </div> :
-
-      <div
-        ref={trackRef}
-        onScroll={sync}
-        className="max-w-[1440px] mx-auto px-5 md:px-10 mt-9 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-5 md:scroll-px-10 no-scrollbar scroll-smooth pt-8 pb-10 sm:pb-24">
-        
-          {shown.map((creator, i) =>
-        <div key={creator.id} data-card className="shrink-0 snap-start" style={{ width: CARD_WIDTH }}>
+      {isLoading ? (
+        <div className="rail no-scrollbar" aria-label="Loading creators">
+          {Array(4).fill(0).map((_, i) => (
+            <Skeleton key={i} className="aspect-[4/5] rounded-[24px]" />
+          ))}
+        </div>
+      ) : (
+        <div ref={trackRef} onScroll={sync} className="rail no-scrollbar">
+          {shown.map((creator, i) => (
+            <div key={creator.id} data-card>
               <CreatorCard creator={creator} index={i} onOpen={setOpenCreator} />
             </div>
-        )}
+          ))}
 
-          <Link
-          data-card
-          to="/register?role=creator"
-          className="shrink-0 snap-start relative flex flex-col justify-between aspect-[4/5] transition-transform duration-700 ease-st hover:-translate-y-1.5"
-          style={{
-            width: CARD_WIDTH,
-            borderRadius: CARD_RADIUS,
-            background: 'radial-gradient(120% 80% at 20% 0%, hsl(75 100% 72%), hsl(var(--neon-lime)) 55%, hsl(75 85% 48%))',
-            boxShadow: 'inset 0 1px 0 var(--fg-3), 0 30px 60px -30px hsl(var(--neon-lime) / 0.5)',
-            color: 'hsl(var(--ink))',
-            padding: 26
-          }}>
-          
-            <p className="font-display font-medium leading-[1.05]" style={{ fontSize: 34 }}>
+          <Link data-card to="/register?role=creator" className="join">
+            <p className="join__title">
               Your name
               <br />
               could be here.
             </p>
-            <p className="text-[15px]" style={{ color: 'hsl(var(--ink) / 0.7)' }}>
-              Take photos? Apply to join ›
-            </p>
+            <span aria-hidden className="join__stars">
+              <ChromeStar variant="large" />
+              <ChromeStar variant="medium" delay={1.2} />
+              <ChromeStar variant="small" delay={2.1} />
+            </span>
+            <span className="join__foot">
+              <span>Take photos? Apply.</span>
+              <span aria-hidden>
+                <ArrowRight />
+              </span>
+            </span>
           </Link>
         </div>
-      }
+      )}
 
-      {/* This gutter keeps the cards' glow inside the scroll area at every viewport size. */}
-      <div className="relative z-10 -mt-[72px] max-w-[1440px] mx-auto px-5 md:px-10 hidden sm:flex justify-end gap-2.5">
-        <button
-          type="button"
-          onClick={() => scroll(-1)}
-          disabled={edges.start}
-          aria-label="Previous creators"
-          className="w-11 h-11 grid place-items-center rounded-full bg-fill hover:bg-fill-2 text-fg transition-colors disabled:opacity-30">
-          
-          <ChevronLeft className="w-[18px] h-[18px]" />
-        </button>
-        <button
-          type="button"
-          onClick={() => scroll(1)}
-          disabled={edges.end}
-          aria-label="Next creators"
-          className="w-11 h-11 grid place-items-center rounded-full bg-fill hover:bg-fill-2 text-fg transition-colors disabled:opacity-30">
-          
-          <ChevronRight className="w-[18px] h-[18px]" />
-        </button>
-      </div>
+      {scrolls && !isLoading && (
+        <div className="rail-nav">
+          <button type="button" onClick={() => scroll(-1)} disabled={edges.start} aria-label="Previous creators" className="st-icon-btn disabled:opacity-30">
+            <ArrowLeft />
+          </button>
+          <button type="button" onClick={() => scroll(1)} disabled={edges.end} aria-label="Next creators" className="st-icon-btn disabled:opacity-30">
+            <ArrowRight />
+          </button>
+        </div>
+      )}
 
-      {openCreator &&
-      <QuickViewSheet
-        key={openCreator.id}
-        creator={openCreator}
-        onClose={() => setOpenCreator(null)} />
-
-      }
-    </section>);
-
+      {openCreator && (
+        <QuickViewSheet key={openCreator.id} creator={openCreator} onClose={() => setOpenCreator(null)} />
+      )}
+    </section>
+  );
 }

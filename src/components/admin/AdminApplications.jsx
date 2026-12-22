@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
 import {
   Check,
   CheckCircle2,
@@ -101,51 +100,19 @@ export default function AdminApplications({
 
   return (
     <div className="space-y-5">
-      <section className="admin-surface p-5 sm:p-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="admin-kicker st-kicker"><Sparkles className="h-3 w-3" aria-hidden="true" /> Review queue</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-fg">Creator applications</h2>
-            <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-fg-3">
-              Review the person, their work, and the fit—then make one clear decision.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <span className="inline-flex h-[46px] items-center justify-center gap-2 rounded-2xl border border-line-2 bg-[var(--chip-cyan-bg)] px-4 text-[12px] font-semibold text-accent2">
-              <span className="admin-status-dot" aria-hidden="true" />
-              {filtered.length} to review
-            </span>
-            <label className="relative block w-full sm:w-[270px]">
-              <span className="sr-only">Search applications</span>
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" aria-hidden="true" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search people or specialties…"
-                className={FIELD + ' pl-11'}
-              />
-            </label>
-          </div>
-        </div>
-
-        <div className="mt-5 grid gap-3 border-t border-line pt-5 sm:grid-cols-3">
-          {[
-            ['01', 'Profile', 'Contact, experience, and location'],
-            ['02', 'Portfolio', 'A quick look at their work'],
-            ['03', 'Decision', 'Approve or decline with confidence'],
-          ].map(([number, title, detail]) => (
-            <div key={number} className="flex items-center gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-fill st-kicker text-fg-3">{number}</span>
-              <div>
-                <p className="text-[12px] font-semibold text-fg-2">{title}</p>
-                <p className="mt-0.5 text-[11px] text-fg-3">{detail}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {applications.length > 4 && (
+        <label className="relative block w-full sm:w-[300px]">
+          <span className="sr-only">Search applications</span>
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" aria-hidden="true" />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search people or specialties…"
+            className={FIELD + ' pl-11'}
+          />
+        </label>
+      )}
 
       {isError && (
         <div role="alert" className="rounded-2xl border border-[var(--chip-magenta-fg)] bg-[var(--chip-magenta-bg)] p-4 text-[13px] text-fg-2">
@@ -195,7 +162,7 @@ export default function AdminApplications({
                           src={application.profile_image}
                           alt=""
                           loading="lazy"
-                          className="h-16 w-16 shrink-0 rounded-[22px] object-cover ring-1 ring-white/12"
+                          className="h-16 w-16 shrink-0 rounded-[22px] object-cover ring-1 ring-line"
                         />
                       ) : (
                         <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[22px] bg-fill text-fg-3">
@@ -244,16 +211,16 @@ export default function AdminApplications({
                             : 'Their profile stays private and the decision email will be sent.'}
                         </p>
                         <div className="mt-5 grid gap-2">
-                          <Button
+                          <button
                             type="button"
                             onClick={() => confirmDecision(application)}
                             disabled={isSaving}
                             className={isApproving
-                              ? 'h-10 rounded-xl bg-neon-lime text-[10px] font-semibold uppercase tracking-[0.13em] text-ink hover:bg-[var(--chip-lime-bg)]'
-                              : 'h-10 rounded-xl bg-neon-magenta text-[10px] font-semibold uppercase tracking-[0.13em] text-ink hover:bg-[var(--chip-magenta-bg)]'}
+                              ? 'st-btn st-btn--lime st-btn--sm'
+                              : 'st-btn st-btn--danger st-btn--sm'}
                           >
-                            {isThisSaving ? 'Saving…' : isApproving ? 'Confirm approval' : 'Confirm rejection'}
-                          </Button>
+                            {isThisSaving ? 'Saving…' : isApproving ? 'Yes, publish' : 'Yes, decline'}
+                          </button>
                           <button
                             type="button"
                             onClick={() => setDecisionIntent(null)}
@@ -273,23 +240,22 @@ export default function AdminApplications({
                         <h4 className="mt-2 text-[14px] font-semibold text-fg">Ready to review</h4>
                         <p className="mt-2 text-[12px] leading-relaxed text-fg-3">Approve to publish their profile, or decline to keep it private.</p>
                         <div className="mt-auto grid gap-2 pt-5">
-                          <Button
+                          <button
                             type="button"
                             onClick={() => requestDecision(application, 'approved')}
                             disabled={isSaving}
-                            className="h-10 rounded-xl bg-neon-lime text-[10px] font-semibold uppercase tracking-[0.13em] text-ink hover:bg-[var(--chip-lime-bg)]"
+                            className="st-btn st-btn--lime st-btn--sm"
                           >
                             <Check className="h-3.5 w-3.5" /> Approve & publish
-                          </Button>
-                          <Button
+                          </button>
+                          <button
                             type="button"
-                            variant="outline"
                             onClick={() => requestDecision(application, 'rejected')}
                             disabled={isSaving}
-                            className="h-10 rounded-xl border-line bg-transparent text-[10px] font-semibold uppercase tracking-[0.13em] text-fg-2 hover:border-[var(--chip-magenta-fg)] hover:bg-[var(--chip-magenta-bg)] hover:text-fg"
+                            className="st-btn st-btn--outline st-btn--sm"
                           >
                             <X className="h-3.5 w-3.5" /> Decline
-                          </Button>
+                          </button>
                         </div>
                       </div>
                     )}
@@ -324,7 +290,7 @@ export default function AdminApplications({
                             decoding="async"
                             className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                           />
-                          <figcaption className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 st-kicker text-fg-2">0{index + 1}</figcaption>
+                          <figcaption className="absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold leading-none text-white">{index + 1}</figcaption>
                         </figure>
                       ))}
                     </div>
