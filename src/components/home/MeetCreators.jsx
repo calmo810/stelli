@@ -8,7 +8,7 @@ import CreatorCard from '@/components/browse/CreatorCard';
 import QuickViewSheet from '@/components/browse/QuickViewSheet';
 import ChromeStar from '@/components/shared/ChromeStar';
 import SectionHead from '@/components/home/SectionHead';
-import { APPROVED_CREATORS_QUERY_KEY } from '@/lib/creatorBrowse';
+import { APPROVED_CREATORS_QUERY_KEY, sortCreators } from '@/lib/creatorBrowse';
 
 /**
  * The home page rail: the same creator card the browse page uses, laid out to
@@ -26,9 +26,7 @@ export default function MeetCreators() {
     queryFn: async () => (await base44.entities.Lensman.filter({ status: 'approved' })).filter((c) => !c.under_review)
   });
 
-  const shown = [...creators].
-  sort((a, b) => (b.avg_rating || 0) - (a.avg_rating || 0) || (b.review_count || 0) - (a.review_count || 0)).
-  slice(0, 8);
+  const shown = sortCreators(creators).slice(0, 8);
 
   const sync = () => {
     const el = trackRef.current;
@@ -67,9 +65,9 @@ export default function MeetCreators() {
         </div>
       ) : (
         <div ref={trackRef} onScroll={sync} className="rail no-scrollbar">
-          {shown.map((creator, i) => (
+          {shown.map((creator) => (
             <div key={creator.id} data-card>
-              <CreatorCard creator={creator} index={i} onOpen={setOpenCreator} />
+              <CreatorCard creator={creator} onOpen={setOpenCreator} />
             </div>
           ))}
 

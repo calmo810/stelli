@@ -12,6 +12,7 @@ import {
 } from '@/lib/creatorProfile';
 import { CONTACT_MESSAGE } from '@/lib/contactGuard';
 import { PRIVACY_VERSION, TERMS_VERSION } from '@/lib/legalDocuments';
+import { PORTFOLIO_EDGE, PORTRAIT_EDGE, shrinkImage } from '@/lib/shrinkImage';
 
 /** An application in progress. One per device, until it is sent. */
 const APPLICATION_DRAFT_KEY = 'stelli_profile_draft_v2';
@@ -315,7 +316,7 @@ export default function useWizard() {
     }
     setUploading(true);
     try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      const { file_url } = await base44.integrations.Core.UploadFile({ file: await shrinkImage(file, PORTRAIT_EDGE) });
       patch({ photo: file_url });
     } catch {
       showToast('That image could not be uploaded.');
@@ -341,7 +342,7 @@ export default function useWizard() {
     let failed = 0;
     for (const file of images.slice(0, room)) {
       try {
-        const { file_url } = await base44.integrations.Core.UploadFile({ file });
+        const { file_url } = await base44.integrations.Core.UploadFile({ file: await shrinkImage(file, PORTFOLIO_EDGE) });
         added.push({ src: file_url });
       } catch {
         failed += 1;

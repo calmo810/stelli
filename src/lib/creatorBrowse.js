@@ -17,11 +17,6 @@ export function accentOf(creator) {
 export const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80';
 
-/** Safe to drop into a CSS background-image. */
-export function cssUrl(url) {
-  return `url("${String(url || '').replace(/"/g, '%22')}")`;
-}
-
 /** The images the card cycles through: pinned first, never repeating. */
 export function cardImages(creator) {
   const { pinned, rest } = galleryComposition(creator);
@@ -46,7 +41,23 @@ export function taglineOf(creator) {
   const tagline = String(creator?.profile_tagline || '').trim();
   if (tagline) return tagline;
   const specialties = (creator?.specialties || []).filter(Boolean).slice(0, 3);
-  return specialties.length ? specialties.join(' · ') : 'Photography';
+  if (specialties.length) return specialties.join(' · ');
+  // No specialties picked: their style says more than "Photography" does.
+  const styles = (creator?.style_tags || []).filter(Boolean).slice(0, 2);
+  return styles.map((tag) => tag[0].toUpperCase() + tag.slice(1)).join(' · ') || 'Photography';
+}
+
+/** One order everywhere: real people first, then best rated, most booked, newest. */
+export function sortCreators(creators) {
+  const number = (value) => Number(value) || 0;
+  return [...creators].sort(
+    (a, b) =>
+      number(a.is_sample) - number(b.is_sample) ||
+      number(b.avg_rating) - number(a.avg_rating) ||
+      number(b.review_count) - number(a.review_count) ||
+      number(b.completed_shoots) - number(a.completed_shoots) ||
+      String(b.created_date || '').localeCompare(String(a.created_date || ''))
+  );
 }
 
 export const BROWSE_FILTERS = [
