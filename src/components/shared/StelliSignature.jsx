@@ -1,113 +1,161 @@
 import React, { useEffect, useRef } from 'react';
-import { PEN_STROKES, SIGNATURE_STARS, WORDMARK_PATH } from '@/lib/stelliSignature';
+import { inkPiece, readyPen } from '@/lib/ink';
+import { SIGNATURE_STARS, WORDMARK_PATH, planSignature } from '@/lib/stelliSignature';
 
-const PEN_SPEED = 3.4; // wordmark units per millisecond
-const PEN_LIFT = 70;
-const MASK = 'url(#stelli-signature-ink)';
+const VIEW = { x: 21, y: -725, width: 2123, height: 980 };
+const PRESS = 85; // ms for the nib to press from a fine tip to its full width
+const FINE_TIP = 0.3; // how much of the width shows the instant the pen arrives
+const FIRST_PAUSE = 200;
 
-/** The Stelli wordmark, signed by hand the first time it scrolls into view, with
- *  the stars landing last. With reduced motion it is simply there. */
+/**
+ * The Stelli wordmark, signed by hand the first time it scrolls into view, with
+ * the stars landing last. The ink is laid along the pen's real path on a canvas
+ * and trimmed to the lettering, so the finished signature is exactly the logo.
+ * With reduced motion it is simply there.
+ */
 export default function StelliSignature({ className = '' }) {
-  const svgRef = useRef(null);
+  const boxRef = useRef(null);
   const wordRef = useRef(null);
-  const penRefs = useRef([]);
+  const canvasRef = useRef(null);
   const starRefs = useRef([]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    if (!('IntersectionObserver' in window) || !svgRef.current.animate) return undefined;
+    if (!('IntersectionObserver' in window) || !window.Path2D || !boxRef.current.animate) return undefined;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    const wet = document.createElement('canvas');
+    const wetCtx = wet.getContext('2d');
+    if (!ctx || !wetCtx) return undefined;
 
     const word = wordRef.current;
-    const pens = penRefs.current;
     const stars = starRefs.current;
+    const lettering = new Path2D(WORDMARK_PATH);
+    const { strokes, duration } = planSignature();
     const animations = [];
-    let done = 0;
+    let frame = 0;
+    let started = false;
 
-    const reveal = () => {
-      word.removeAttribute('mask');
-      pens.forEach((pen) => { pen.style.opacity = ''; });
+    const show = () => {
+      word.style.opacity = '';
       stars.forEach((star) => { star.style.opacity = ''; });
+      canvas.width = 0;
     };
 
-    const sign = () => {
-      let wait = 150;
-      pens.forEach((pen) => {
-        const length = pen.getTotalLength();
-        const duration = length / PEN_SPEED;
-        pen.style.opacity = '';
-        pen.style.strokeDasharray = `${length} ${length + 200}`;
-        animations.push(
-          pen.animate([{ strokeDashoffset: length + 60 }, { strokeDashoffset: 0 }], {
-            duration, delay: wait, fill: 'both', easing: 'cubic-bezier(.4, .1, .5, 1)',
-          }),
-        );
-        wait += duration + PEN_LIFT;
-      });
+    const landStars = () => {
       stars.forEach((star, i) => {
         star.style.opacity = '';
         animations.push(
           star.animate(
             [
-              { transform: 'scale(0) rotate(-90deg)' },
-              { transform: 'scale(1.15) rotate(8deg)', offset: 0.7 },
-              { transform: 'none' },
+              { transform: 'scale(0) rotate(-35deg)', opacity: 0 },
+              { transform: 'scale(1) rotate(0deg)', opacity: 1 },
             ],
-            { duration: 620, delay: wait + i * 110, fill: 'both', easing: 'ease-out' },
+            { duration: 520, delay: i * 120, fill: 'backwards', easing: 'cubic-bezier(.2, 1.35, .4, 1)' },
           ),
         );
       });
-      // The finished word is the real lettering, not the pen's uncovering of it.
-      done = window.setTimeout(() => word.removeAttribute('mask'), wait + 60);
     };
 
-    word.setAttribute('mask', MASK);
-    pens.forEach((pen) => { pen.style.opacity = 0; });
+    const sign = () => {
+      started = true;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(canvas.clientWidth * ratio);
+      canvas.height = Math.round(canvas.clientHeight * ratio);
+      wet.width = canvas.width;
+      wet.height = canvas.height;
+      const scale = canvas.width / VIEW.width;
+      [ctx, wetCtx].forEach((c) => c.setTransform(scale, 0, 0, scale, -VIEW.x * scale, -VIEW.y * scale));
+      readyPen(wetCtx);
+
+      // Pieces only ever get wider as the nib presses down, so each frame adds to
+      // the last and only the pieces still pressing need drawing again.
+      const firstWet = strokes.map(() => 1);
+      let clock = -FIRST_PAUSE;
+      let before = 0;
+
+      const draw = (now) => {
+        // A hidden tab or a slow frame pauses the pen instead of skipping ahead.
+        clock += before ? Math.min(now - before, 40) : 0;
+        before = now;
+
+        strokes.forEach((stroke, s) => {
+          for (let i = firstWet[s]; i < stroke.length && stroke[i].t <= clock; i += 1) {
+            const age = Math.min(1, (clock - stroke[i].t) / PRESS);
+            const press = FINE_TIP + (1 - FINE_TIP) * (1 - (1 - age) ** 2);
+            inkPiece(wetCtx, stroke[i - 1], stroke[i], stroke[i].r * press);
+            if (age === 1 && i === firstWet[s]) firstWet[s] += 1;
+          }
+        });
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(wet, 0, 0);
+        ctx.restore();
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.fill(lettering);
+        ctx.globalCompositeOperation = 'source-over';
+
+        if (clock < duration + PRESS) {
+          frame = requestAnimationFrame(draw);
+          return;
+        }
+        // The ink dries into the real lettering, crisp at any size.
+        word.style.opacity = '';
+        const dry = word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
+        dry.onfinish = () => { canvas.width = 0; };
+        animations.push(dry);
+        landStars();
+      };
+      frame = requestAnimationFrame(draw);
+    };
+
+    word.style.opacity = 0;
     stars.forEach((star) => { star.style.opacity = 0; });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || started) return;
         observer.disconnect();
         sign();
       },
       { threshold: 0.6 },
     );
-    observer.observe(svgRef.current);
+    observer.observe(boxRef.current);
 
     return () => {
       observer.disconnect();
-      window.clearTimeout(done);
+      cancelAnimationFrame(frame);
       animations.forEach((animation) => animation.cancel());
-      reveal();
+      show();
     };
   }, []);
 
   return (
-    <svg ref={svgRef} viewBox="21 -725 2123 980" role="img" aria-label="Stelli" className={className}>
-      <defs>
-        <mask id="stelli-signature-ink" maskUnits="userSpaceOnUse" x="0" y="-760" width="2200" height="1060">
-          <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
-            {PEN_STROKES.map((stroke, i) => (
-              <path key={stroke.d} ref={(el) => { penRefs.current[i] = el; }} d={stroke.d} strokeWidth={stroke.width} />
-            ))}
-          </g>
-        </mask>
-      </defs>
-      <g ref={wordRef}>
-        <path d={WORDMARK_PATH} fill="#fff" />
-      </g>
-      {SIGNATURE_STARS.map((star, i) => (
-        <image
-          key={star.size}
-          ref={(el) => { starRefs.current[i] = el; }}
-          href={`/stars/hd/chrome-star-${star.size}.webp`}
-          x={star.x}
-          y={star.y}
-          width={star.width}
-          height={star.width}
-          className="st-signature__star"
-        />
-      ))}
-    </svg>
+    <div ref={boxRef} className={`relative ${className}`}>
+      <svg
+        viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
+        role="img"
+        aria-label="Stelli"
+        className="block w-full overflow-visible"
+      >
+        <path ref={wordRef} d={WORDMARK_PATH} fill="#fff" />
+        {SIGNATURE_STARS.map((star, i) => (
+          <image
+            key={star.size}
+            ref={(el) => { starRefs.current[i] = el; }}
+            href={`/stars/hd/chrome-star-${star.size}.webp`}
+            x={star.x}
+            y={star.y}
+            width={star.width}
+            height={star.width}
+            className="st-signature__star"
+          />
+        ))}
+      </svg>
+      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
+    </div>
   );
 }
