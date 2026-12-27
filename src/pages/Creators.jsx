@@ -7,7 +7,7 @@ import { Btn, EmptyState, ErrorState } from '@/components/system';
 import BrowseFilters from '@/components/browse/BrowseFilters';
 import CreatorCard from '@/components/browse/CreatorCard';
 import QuickViewSheet from '@/components/browse/QuickViewSheet';
-import { APPROVED_CREATORS_QUERY_KEY, BROWSE_FILTERS, matchesFilter } from '@/lib/creatorBrowse';
+import { APPROVED_CREATORS_QUERY_KEY, BROWSE_FILTERS, matchesFilter, sortCreators } from '@/lib/creatorBrowse';
 
 export default function Creators() {
   const [filter, setFilter] = useState('all');
@@ -20,7 +20,7 @@ export default function Creators() {
   });
 
   const results = useMemo(
-    () => creators.filter((creator) => matchesFilter(creator, filter)),
+    () => sortCreators(creators.filter((creator) => matchesFilter(creator, filter))),
     [creators, filter]
   );
 
@@ -33,7 +33,7 @@ export default function Creators() {
             filters={BROWSE_FILTERS}
             value={filter}
             onChange={setFilter}
-            count={isLoading ? 0 : results.length}
+            count={isLoading || isError ? null : results.length}
           />
         </div>
 
@@ -41,13 +41,13 @@ export default function Creators() {
           <ErrorState title="We couldn’t load creators." onRetry={() => refetch()} />
         ) : isLoading ? (
           <div
-            className="grid grid-cols-1 gap-[22px] pb-8 sm:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-3"
             aria-label="Loading creators"
           >
-            {Array(6)
+            {Array(3)
               .fill(0)
               .map((_, i) => (
-                <Skeleton key={i} className="aspect-[4/5] rounded-[22px]" />
+                <Skeleton key={i} className="aspect-[4/5] rounded-[22px] sm:rounded-[24px]" />
               ))}
           </div>
         ) : results.length === 0 ? (
@@ -63,7 +63,7 @@ export default function Creators() {
             aria-label="Creators"
           >
             {results.map((creator, i) => (
-              <CreatorCard key={creator.id} creator={creator} index={i} onOpen={setOpenCreator} />
+              <CreatorCard key={creator.id} creator={creator} priority={i < 3} onOpen={setOpenCreator} />
             ))}
           </div>
         )}

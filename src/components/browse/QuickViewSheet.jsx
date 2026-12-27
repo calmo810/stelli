@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, X } from 'lucide-react';
 import { accentOf, galleryImages, ratingLabel, taglineOf } from '@/lib/creatorBrowse';
 import { displayNameOf } from '@/lib/creatorProfile';
+import { photoSrc } from '@/lib/creatorPhotos';
 import SmoothImage from '@/components/shared/SmoothImage';
 import PortraitPop from '@/components/shared/PortraitPop';
 
@@ -109,7 +110,7 @@ export default function QuickViewSheet({ creator, onClose }) {
             <div className={`relative min-h-0 overflow-hidden rounded-[18px] bg-fill-2 ${leadSpan}`}>
               <SmoothImage
                 key={images[lead]}
-                src={images[lead]}
+                src={photoSrc(images[lead], 'large')}
                 alt={`Photo ${lead + 1} of ${images.length} by ${name}`}
                 priority
                 className="absolute inset-0 h-full w-full object-cover"
@@ -126,7 +127,7 @@ export default function QuickViewSheet({ creator, onClose }) {
                 }`}
               >
                 <SmoothImage
-                  src={images[i]}
+                  src={photoSrc(images[i], 'large')}
                   alt=""
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
                 />
@@ -144,7 +145,7 @@ export default function QuickViewSheet({ creator, onClose }) {
               }}
             >
               {portrait ? (
-                <img src={portrait} alt={name} className="h-full w-full object-cover" />
+                <img src={photoSrc(portrait, 'face')} alt={name} className="h-full w-full object-cover" />
               ) : (
                 <div className="grid h-full w-full place-items-center font-display text-[30px] text-fg-2">
                   {initial}
@@ -167,7 +168,7 @@ export default function QuickViewSheet({ creator, onClose }) {
                     }`}
                     style={i === lead ? { boxShadow: `0 0 0 1.5px ${accent}` } : undefined}
                   >
-                    <img src={url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                    <img src={photoSrc(url, 'large')} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
                   </button>
                 ))}
               </div>

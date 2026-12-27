@@ -486,10 +486,6 @@
   50% { transform: translateY(3px); }
 }
 
-@keyframes stelliFill {
-  to { width: 100%; }
-}
-
 /* Chrome stars: a slow float, a slight 3D tilt, and a band of light that
    sweeps across the metal, clipped to the star's own shape. */
 .chrome-star {

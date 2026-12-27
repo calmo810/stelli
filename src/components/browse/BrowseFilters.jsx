@@ -6,12 +6,12 @@ const EASE = 'cubic-bezier(.6,0,.2,1)';
  * The browse page's whole header in one row: the title and count on the left,
  * the segmented filter (lime pill sliding under the active choice) on the right.
  */
-export default function BrowseFilters({ filters, value, onChange, count = 0 }) {
+export default function BrowseFilters({ filters, value, onChange, count = null }) {
   const rowRef = useRef(null);
   const buttons = useRef({});
-  const shownRef = useRef(count);
+  const shownRef = useRef(0);
   const [pill, setPill] = useState({ left: 5, width: 0 });
-  const [shown, setShown] = useState(count);
+  const [shown, setShown] = useState(count ?? 0);
 
   const movePill = useCallback(() => {
     const button = buttons.current[value];
@@ -31,6 +31,7 @@ export default function BrowseFilters({ filters, value, onChange, count = 0 }) {
 
   // Count up to the new total so the number never just jumps.
   useEffect(() => {
+    if (count === null) return undefined;
     const from = shownRef.current;
     shownRef.current = count;
     const start = performance.now();
@@ -53,7 +54,13 @@ export default function BrowseFilters({ filters, value, onChange, count = 0 }) {
           Creators at <span className="st-serif text-neon-lime">Elon</span>
         </h1>
         <p className="mt-2 text-[15px] text-fg-2 tabular-nums" aria-live="polite">
-          <b className="font-semibold text-fg">{shown}</b> available to book
+          {count === null ? (
+            'Finding creators…'
+          ) : (
+            <>
+              <b className="font-semibold text-fg">{shown}</b> available to book
+            </>
+          )}
         </p>
       </div>
 
@@ -61,7 +68,7 @@ export default function BrowseFilters({ filters, value, onChange, count = 0 }) {
         ref={rowRef}
         role="group"
         aria-label="Filter creators"
-        className="relative inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-[var(--st-card)] p-[5px] no-scrollbar"
+        className="relative flex w-full max-w-full overflow-x-auto sm:inline-flex sm:w-auto rounded-full border border-line bg-[var(--st-card)] p-[5px] no-scrollbar"
       >
         <span
           aria-hidden="true"
@@ -81,7 +88,7 @@ export default function BrowseFilters({ filters, value, onChange, count = 0 }) {
             type="button"
             aria-pressed={value === filter.id}
             onClick={() => value !== filter.id && onChange(filter.id)}
-            className="relative z-[1] whitespace-nowrap rounded-full px-[18px] min-h-[42px] text-[14px] font-bold transition-colors duration-300"
+            className="relative z-[1] whitespace-nowrap rounded-full min-h-[42px] flex-auto px-1.5 text-[13px] sm:px-[18px] sm:text-[14px] font-bold transition-colors duration-300"
             style={{ color: value === filter.id ? 'hsl(var(--ink))' : 'var(--fg-2)' }}
           >
             {filter.label}
