@@ -222,10 +222,13 @@
       0 40px 80px -40px rgba(0, 0, 0, .65);
   }
 
-  /* A light sweep that follows the cursor across a card (--mx / --my). */
+  /* A light sweep that follows the cursor across a card (--mx / --my). It takes
+     the card's own corners: some browsers drop the card's rounded clip while it
+     lifts, and a square sheen then shows as gray corners. */
   .sheen {
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     pointer-events: none;
     opacity: 0;
     transition: opacity .5s ease;
