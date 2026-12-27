@@ -1,0 +1,65 @@
+/* The site footer: Stelli signs the campus photo, and visitors can sign it too.
+   Its edges and corners come from .st-footer in system.css. */
+.st-autograph {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 640px;
+  isolation: isolate;
+  scroll-margin-top: 76px;
+  background: var(--st-ink);
+}
+.st-autograph__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+/* Night over the photo, deepest under the words. */
+.st-autograph::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(10 18 38 / 0.4), rgb(10 18 38 / 0.6) 40%, rgb(10 18 38 / 0.94) 80%);
+}
+.st-autograph__name {
+  width: calc(100% - 36px);
+  margin: 64px auto 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.st-signature__star { transform-box: fill-box; transform-origin: center; }
+.st-autograph__pad {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+/* The words sit over the pad; the gaps between them still take ink. */
+.st-autograph__bar { position: relative; padding: 24px 22px 22px; pointer-events: none; }
+.st-autograph__bar a,
+.st-autograph__bar button,
+.st-autograph__bar .ichigo-card { pointer-events: auto; }
+
+.st-autograph .st-autograph__sign {
+  background: rgb(10 18 38 / 0.5);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5);
+}
+@media (hover: hover) {
+  .st-autograph .st-autograph__sign:hover { box-shadow: inset 0 0 0 1.5px #fff; }
+}
+
+@media (min-width: 768px) {
+  .st-autograph { min-height: 680px; }
+  .st-autograph::before {
+    background: linear-gradient(rgb(10 18 38 / 0.45), rgb(10 18 38 / 0.25) 45%, rgb(10 18 38 / 0.94) 88%);
+  }
+  .st-autograph__name { width: min(66%, 860px); margin-top: 44px; }
+  .st-autograph__bar { padding: 28px 48px 32px; }
+}

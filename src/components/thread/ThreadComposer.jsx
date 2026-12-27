@@ -7,7 +7,7 @@ import { CONTACT_BLOCK_MESSAGE, isConfirmed } from '@/lib/threadStatus';
  * The message box at the bottom of a chat. It grows as you type.
  * Enter sends, Shift+Enter starts a new line. Suggestions fill the box — they never send on their own.
  */
-export default function ThreadComposer({ onSend, booking, disabled, placeholder, suggestions = [] }) {
+export default function ThreadComposer({ onSend, booking, disabled = false, placeholder, suggestions = [] }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
