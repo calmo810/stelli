@@ -1,9 +1,15 @@
 import React, { useEffect, useRef } from 'react';
-import { NIB_WIDTH, PEN_STROKES, SIGNATURE_STARS, SIGNATURE_VIEW, paceStroke } from '@/lib/stelliSignature';
+import { PEN_STROKES, SIGNATURE_STARS, SIGNATURE_VIEW, paceStroke } from '@/lib/stelliSignature';
 
 const FIRST_PAUSE = 250;
 const PEN_LIFT = 40;
-const FILL_LAG = 45; // how far behind the nib the ink spreads into the corners
+
+/** The nib's width `along` (0 to 1) a part of a stroke. */
+function nibAt(nib, along) {
+  const at = Math.min(1, Math.max(0, along)) * (nib.length - 1);
+  const i = Math.min(nib.length - 2, Math.floor(at));
+  return nib[i] + (nib[i + 1] - nib[i]) * (at - i);
+}
 
 /**
  * The Stelli logo, written on the first time it scrolls into view; then the stars
@@ -24,41 +30,40 @@ export default function StelliSignature({ className = '' }) {
     let wait = FIRST_PAUSE;
 
     // Everything is set up paused at its first frame, then played together.
-    penRefs.current.forEach((pens) => {
+    penRefs.current.forEach((pens, s) => {
       const lengths = pens.map((pen) => pen.getTotalLength());
       const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, length) => sum + length, 0));
       const total = lengths.reduce((sum, length) => sum + length, 0);
-      const { duration, frames, timeAt } = paceStroke(total, (at) => {
+      const { duration, frames } = paceStroke(total, (at) => {
         const i = starts.filter((start) => start <= at).length - 1;
         return pens[i].getPointAtLength(at - starts[i]);
       });
 
       // Every part runs on the whole stroke's clock, so the pen passes from one
-      // part to the next without a hitch.
+      // part to the next without a hitch. The nib leads, as thick as the lettering
+      // is at that point. A wider pen follows under it to fill the corners, its
+      // front never ahead of the nib, so the ink only ever grows at the nib.
       pens.forEach((pen, i) => {
         const length = lengths[i];
-        const from = starts[i] / total;
-        const to = i === pens.length - 1 ? 1 : starts[i + 1] / total;
-        const steps = [
-          { at: from, time: timeAt(from) },
-          ...frames.filter(({ at }) => at > from && at < to),
-          { at: to, time: timeAt(to) },
-        ];
-        const strokeDasharray = `${length + 1} ${length * 4}`;
-        const unwritten = { strokeDasharray, strokeDashoffset: length * 2 };
-        const finished = { strokeDasharray, strokeDashoffset: 0 };
-
-        [pen, pen.nextSibling].forEach((ink, layer) => {
-          const write = steps.map(({ at, time }) => {
-            // The spread catches up with the nib as the stroke ends.
-            const lag = layer ? Math.min(FILL_LAG, ((1 - at) * total) / 2) : 0;
-            const done = (at - from) * total - lag;
-            return { offset: time, strokeDasharray, strokeDashoffset: done <= 0 ? length * 2 : length - done };
-          });
-          const before = i ? [{ offset: 0, ...unwritten }, { offset: steps[0].time, ...unwritten }] : [];
-          const after = to < 1 ? [{ offset: timeAt(to), ...finished }, { offset: 1, ...finished }] : [];
-          animations.push(ink.animate([...before, ...write, ...after], { duration, delay: wait, fill: 'backwards' }));
+        const { nib, width } = PEN_STROKES[s][i];
+        const write = (lag, dash, look) => frames.map(({ at, time }) => {
+          const done = Math.min(length, at * total - starts[i] - Math.min(lag, (1 - at) * total));
+          return {
+            offset: time,
+            strokeDasharray: `${dash} ${length * 4}`,
+            strokeDashoffset: done <= 0 ? dash + length : dash - done,
+            ...look?.(done / length),
+          };
         });
+        // The nib is only as long as it needs to be to cover the pen behind it.
+        // Drawn over the whole stroke, it would thicken the edges and then let go.
+        animations.push(
+          pen.animate(
+            write(0, width, (along) => ({ strokeWidth: `${nibAt(nib, along)}px` })),
+            { duration, delay: wait, fill: 'both' },
+          ),
+          pen.nextSibling.animate(write(width / 2, length + 1), { duration, delay: wait, fill: 'backwards' }),
+        );
       });
       wait += duration + PEN_LIFT;
     });
@@ -100,7 +105,7 @@ export default function StelliSignature({ className = '' }) {
       <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
         {PEN_STROKES.map((parts, s) => parts.map((part, i) => (
           <g key={part.line} clipPath={`url(#stelli-stroke-${s}-${i})`}>
-            <path ref={(el) => { (penRefs.current[s] ||= [])[i] = el; }} d={part.line} strokeWidth={NIB_WIDTH} />
+            <path ref={(el) => { (penRefs.current[s] ||= [])[i] = el; }} d={part.line} strokeWidth="0" />
             <path d={part.line} strokeWidth={part.width} />
           </g>
         )))}
