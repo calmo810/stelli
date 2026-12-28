@@ -25,10 +25,10 @@ export function cardImages(creator) {
   return [creator?.profile_image || FALLBACK_IMAGE];
 }
 
-/** The wider set the quick view scrolls through. */
+/** The photos the quick look flips through. */
 export function galleryImages(creator) {
   const { pinned, rest } = galleryComposition(creator);
-  const images = [...pinned, ...rest].filter(Boolean).slice(0, 6);
+  const images = [...pinned, ...rest].filter(Boolean).slice(0, 5);
   if (images.length) return images;
   return [creator?.profile_image || FALLBACK_IMAGE];
 }

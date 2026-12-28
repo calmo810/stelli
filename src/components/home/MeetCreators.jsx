@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import CreatorCard from '@/components/browse/CreatorCard';
-import QuickViewSheet from '@/components/browse/QuickViewSheet';
+import QuickLook from '@/components/browse/QuickLook';
 import ChromeStar from '@/components/shared/ChromeStar';
 import SectionHead from '@/components/home/SectionHead';
 import { APPROVED_CREATORS_QUERY_KEY, sortCreators } from '@/lib/creatorBrowse';
@@ -18,7 +18,7 @@ import { APPROVED_CREATORS_QUERY_KEY, sortCreators } from '@/lib/creatorBrowse';
 export default function MeetCreators() {
   const trackRef = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-  const [openCreator, setOpenCreator] = useState(null);
+  const [look, setLook] = useState(null);
 
   const { data: creators = [], isLoading } = useQuery({
     queryKey: APPROVED_CREATORS_QUERY_KEY,
@@ -67,7 +67,7 @@ export default function MeetCreators() {
         <div ref={trackRef} onScroll={sync} className="rail no-scrollbar">
           {shown.map((creator) => (
             <div key={creator.id} data-card>
-              <CreatorCard creator={creator} onOpen={setOpenCreator} />
+              <CreatorCard creator={creator} onOpen={setLook} />
             </div>
           ))}
 
@@ -103,9 +103,7 @@ export default function MeetCreators() {
         </div>
       )}
 
-      {openCreator && (
-        <QuickViewSheet key={openCreator.id} creator={openCreator} onClose={() => setOpenCreator(null)} />
-      )}
+      {look && <QuickLook key={look.creator.id} {...look} onClose={() => setLook(null)} />}
     </section>
   );
 }

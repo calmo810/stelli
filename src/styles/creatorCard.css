@@ -40,6 +40,8 @@
   transition: opacity .6s ease;
 }
 .cc__shot.is-current { opacity: 1; }
+/* The photo is away in the quick look (set by QuickLook.jsx). */
+.cc[data-lifted] .cc__link, .cc[data-lifted] .cc__look { visibility: hidden; }
 
 /* Clear over the work, dark only where the words sit. The outline is drawn on
    top of the photo, so no photo can ever cover it. */
