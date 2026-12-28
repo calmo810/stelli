@@ -6,12 +6,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Btn, EmptyState, ErrorState } from '@/components/system';
 import BrowseFilters from '@/components/browse/BrowseFilters';
 import CreatorCard from '@/components/browse/CreatorCard';
-import QuickViewSheet from '@/components/browse/QuickViewSheet';
+import QuickLook from '@/components/browse/QuickLook';
 import { APPROVED_CREATORS_QUERY_KEY, BROWSE_FILTERS, matchesFilter, sortCreators } from '@/lib/creatorBrowse';
 
 export default function Creators() {
   const [filter, setFilter] = useState('all');
-  const [openCreator, setOpenCreator] = useState(null);
+  const [look, setLook] = useState(null);
 
   const { data: creators = [], isLoading, isError, refetch } = useQuery({
     queryKey: APPROVED_CREATORS_QUERY_KEY,
@@ -63,19 +63,13 @@ export default function Creators() {
             aria-label="Creators"
           >
             {results.map((creator, i) => (
-              <CreatorCard key={creator.id} creator={creator} priority={i < 3} onOpen={setOpenCreator} />
+              <CreatorCard key={creator.id} creator={creator} priority={i < 3} onOpen={setLook} />
             ))}
           </div>
         )}
       </div>
 
-      {openCreator && (
-        <QuickViewSheet
-          key={openCreator.id}
-          creator={openCreator}
-          onClose={() => setOpenCreator(null)}
-        />
-      )}
+      {look && <QuickLook key={look.creator.id} {...look} onClose={() => setLook(null)} />}
     </div>
   );
 }

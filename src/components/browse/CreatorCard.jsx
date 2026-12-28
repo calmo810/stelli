@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { accentOf, cardImages, taglineOf } from '@/lib/creatorBrowse';
 import { photoSrc } from '@/lib/creatorPhotos';
 import { displayNameOf, profilePath } from '@/lib/creatorProfile';
+import { loadTone } from '@/lib/photoTone';
 import PortraitPop from '@/components/shared/PortraitPop';
 import '@/styles/creatorCard.css';
 
@@ -22,8 +23,10 @@ function prefersReducedMotion() {
  * shows Quick look. Everything else holds still.
  *
  * The card itself is a link to the creator's full profile. Quick look sits
- * beside it and opens the sheet without leaving the page. The look is in
- * src/styles/creatorCard.css. Pass `priority` for cards at the top of a page.
+ * beside it and lifts the photo that is showing into the quick look panel:
+ * `onOpen` gets { creator, card, photo }, which QuickLook takes as props. The
+ * look is in src/styles/creatorCard.css. Pass `priority` for cards at the top
+ * of a page.
  */
 export default function CreatorCard({ creator, priority = false, onOpen }) {
   const [active, setActive] = useState(false);
@@ -54,6 +57,7 @@ export default function CreatorCard({ creator, priority = false, onOpen }) {
   const activate = () => {
     setActive(true);
     if (!reduced.current) setWarm(true);
+    loadTone(images[0]);
   };
 
   const deactivate = () => {
@@ -66,7 +70,8 @@ export default function CreatorCard({ creator, priority = false, onOpen }) {
       aria-label={name}
       onPointerEnter={(event) => event.pointerType === 'mouse' && activate()}
       onPointerLeave={deactivate}
-      onFocus={activate}
+      /* Not when a click or a closing quick look hands focus back. */
+      onFocus={(event) => event.target.matches(':focus-visible') && activate()}
       onBlur={(event) => {
         /* Moving focus between the card link and Quick look keeps it lit. */
         if (!event.currentTarget.contains(event.relatedTarget)) deactivate();
@@ -111,7 +116,8 @@ export default function CreatorCard({ creator, priority = false, onOpen }) {
       {/* Beside the link, not inside it, so it can open the sheet. */}
       <button
         type="button"
-        onClick={() => onOpen(creator)}
+        onPointerDown={() => loadTone(images[current])}
+        onClick={(event) => onOpen({ creator, card: event.currentTarget.closest('.cc'), photo: images[current] })}
         aria-label={`Quick look at ${name}`}
         aria-haspopup="dialog"
         className="cc__look"

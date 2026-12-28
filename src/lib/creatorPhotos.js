@@ -6,7 +6,7 @@
  * copies in public/creators, named by the id their stored file name starts with:
  *
  *   card   800 x 1000, cropped to the creator card
- *   large  1400 px on the long side, uncropped, for the quick look
+ *   large  up to 1120 x 1400, the same crop as the card, for the quick look
  *   face   240 x 240, for the round portrait
  *
  * A photo with no copy simply loads from its own address. New uploads do not
