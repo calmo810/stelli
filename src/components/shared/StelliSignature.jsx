@@ -1,13 +1,15 @@
 import React, { useEffect, useRef } from 'react';
-import { PEN_STROKES, PEN_WIDTH, SIGNATURE_STARS, SIGNATURE_VIEW, paceStroke } from '@/lib/stelliSignature';
+import { NIB_WIDTH, PEN_STROKES, SIGNATURE_STARS, SIGNATURE_VIEW, paceStroke } from '@/lib/stelliSignature';
 
 const FIRST_PAUSE = 250;
-const PEN_LIFT = 90;
+const PEN_LIFT = 40;
+const FILL_LAG = 45; // how far behind the nib the ink spreads into the corners
 
 /**
- * "Stelli" in one clean pen line. It writes itself the first time it scrolls into
- * view, then the stars fade in. The line being written is the finished line, so
- * nothing changes when the pen stops. With reduced motion it is simply there.
+ * The Stelli logo, written on the first time it scrolls into view; then the stars
+ * fade in. The pen's line is clipped to the logo's own outline, so what is written
+ * is the finished logo and nothing changes when the pen stops. With reduced motion
+ * it is simply there.
  */
 export default function StelliSignature({ className = '' }) {
   const svgRef = useRef(null);
@@ -22,21 +24,42 @@ export default function StelliSignature({ className = '' }) {
     let wait = FIRST_PAUSE;
 
     // Everything is set up paused at its first frame, then played together.
-    penRefs.current.forEach((pen) => {
-      const length = pen.getTotalLength();
-      const hidden = length + PEN_WIDTH * 2; // far enough back to tuck the round tip away
-      const { duration, frames } = paceStroke(length, (at) => pen.getPointAtLength(at));
-      const dash = `${length + 1} ${hidden * 2}`;
-      animations.push(
-        pen.animate(
-          frames.map(({ at, time }) => ({
-            offset: time,
-            strokeDasharray: dash,
-            strokeDashoffset: at === 0 ? hidden : length * (1 - at),
-          })),
-          { duration, delay: wait, fill: 'backwards' },
-        ),
-      );
+    penRefs.current.forEach((pens) => {
+      const lengths = pens.map((pen) => pen.getTotalLength());
+      const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, length) => sum + length, 0));
+      const total = lengths.reduce((sum, length) => sum + length, 0);
+      const { duration, frames, timeAt } = paceStroke(total, (at) => {
+        const i = starts.filter((start) => start <= at).length - 1;
+        return pens[i].getPointAtLength(at - starts[i]);
+      });
+
+      // Every part runs on the whole stroke's clock, so the pen passes from one
+      // part to the next without a hitch.
+      pens.forEach((pen, i) => {
+        const length = lengths[i];
+        const from = starts[i] / total;
+        const to = i === pens.length - 1 ? 1 : starts[i + 1] / total;
+        const steps = [
+          { at: from, time: timeAt(from) },
+          ...frames.filter(({ at }) => at > from && at < to),
+          { at: to, time: timeAt(to) },
+        ];
+        const strokeDasharray = `${length + 1} ${length * 4}`;
+        const unwritten = { strokeDasharray, strokeDashoffset: length * 2 };
+        const finished = { strokeDasharray, strokeDashoffset: 0 };
+
+        [pen, pen.nextSibling].forEach((ink, layer) => {
+          const write = steps.map(({ at, time }) => {
+            // The spread catches up with the nib as the stroke ends.
+            const lag = layer ? Math.min(FILL_LAG, ((1 - at) * total) / 2) : 0;
+            const done = (at - from) * total - lag;
+            return { offset: time, strokeDasharray, strokeDashoffset: done <= 0 ? length * 2 : length - done };
+          });
+          const before = i ? [{ offset: 0, ...unwritten }, { offset: steps[0].time, ...unwritten }] : [];
+          const after = to < 1 ? [{ offset: timeAt(to), ...finished }, { offset: 1, ...finished }] : [];
+          animations.push(ink.animate([...before, ...write, ...after], { duration, delay: wait, fill: 'backwards' }));
+        });
+      });
       wait += duration + PEN_LIFT;
     });
     starRefs.current.forEach((star, i) => {
@@ -67,10 +90,20 @@ export default function StelliSignature({ className = '' }) {
 
   return (
     <svg ref={svgRef} viewBox={SIGNATURE_VIEW} role="img" aria-label="Stelli" className={className}>
-      <g fill="none" stroke="#fff" strokeWidth={PEN_WIDTH} strokeLinecap="round" strokeLinejoin="round">
-        {PEN_STROKES.map((d, i) => (
-          <path key={d} ref={(el) => { penRefs.current[i] = el; }} d={d} />
-        ))}
+      <defs>
+        {PEN_STROKES.map((parts, s) => parts.map((part, i) => (
+          <clipPath key={part.line} id={`stelli-stroke-${s}-${i}`}>
+            <path d={part.shape} clipRule="evenodd" />
+          </clipPath>
+        )))}
+      </defs>
+      <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
+        {PEN_STROKES.map((parts, s) => parts.map((part, i) => (
+          <g key={part.line} clipPath={`url(#stelli-stroke-${s}-${i})`}>
+            <path ref={(el) => { (penRefs.current[s] ||= [])[i] = el; }} d={part.line} strokeWidth={NIB_WIDTH} />
+            <path d={part.line} strokeWidth={part.width} />
+          </g>
+        )))}
       </g>
       {SIGNATURE_STARS.map((star, i) => (
         <image
