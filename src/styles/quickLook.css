@@ -1,0 +1,134 @@
+/*
+ * Quick look. A panel flush with the side of the screen, top to bottom; on
+ * phones, a sheet flush with the bottom. The photos are whole (never cropped)
+ * and run edge to edge under a short footer.
+ */
+
+.ql {
+  --ql-foot: 158px;
+  --ql-ease: cubic-bezier(.32, .72, 0, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+.ql__back {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 18, .72);
+  opacity: 0;
+  transition: opacity .38s ease;
+}
+.ql.is-open .ql__back { opacity: 1; }
+
+.ql__panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 90vh;
+  height: 90dvh;
+  overflow: hidden;
+  border-radius: 22px 22px 0 0;
+  background: hsl(var(--ink));
+  transform: translateY(100%);
+  transition: transform .38s var(--ql-ease);
+}
+.ql.is-open .ql__panel { transform: none; }
+
+@media (min-width: 640px) {
+  .ql__panel {
+    top: 0;
+    left: auto;
+    width: min(500px, 100%);
+    height: auto;
+    border-radius: 0;
+    box-shadow: -1px 0 0 var(--line), -40px 0 90px -30px rgba(0, 0, 0, .8);
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- photos ---------- */
+.ql__photos {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(var(--ql-foot) - 26px + var(--safe-bottom));
+}
+.ql__photos:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.ql__photos img { display: block; flex: none; width: 100%; height: auto; }
+/* Holds a photo's place until it arrives. */
+.ql__photos img:not(.is-loaded) { aspect-ratio: 4 / 5; }
+
+.ql__close {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(8, 12, 26, .72);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+.ql__close svg { width: 18px; height: 18px; }
+.ql__close:hover { background: #fff; color: hsl(var(--ink)); }
+.ql__close:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+
+/* ---------- who, and the way to book ---------- */
+.ql__foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 58px 20px calc(18px + var(--safe-bottom));
+  background: linear-gradient(180deg, transparent 0, hsl(var(--ink) / .88) 50px, hsl(var(--ink)) 82px);
+  pointer-events: none;
+}
+.ql__who, .ql__go { pointer-events: auto; }
+.ql__who { display: flex; align-items: center; gap: 14px; }
+.ql__face { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px hsl(var(--ink)), 0 0 0 3.5px var(--acc); }
+.ql__words { min-width: 0; }
+.ql__words h2 {
+  overflow: hidden;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ql__words p { overflow: hidden; color: rgba(255, 255, 255, .74); font-size: 13.5px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+
+.ql__go { display: flex; align-items: center; gap: 6px; margin-top: 16px; }
+.ql__book {
+  display: grid;
+  height: 50px;
+  flex: 1;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--acc);
+  color: hsl(var(--ink));
+  font-size: 15px;
+  font-weight: 700;
+  transition: background-color .2s ease;
+}
+.ql__book:hover { background: #fff; }
+.ql__more { display: inline-flex; height: 50px; align-items: center; gap: 6px; padding: 0 10px 0 16px; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ql__more svg { width: 16px; height: 16px; transition: transform .2s ease; }
+.ql__more:hover svg { transform: translateX(3px); }
+.ql__book:focus-visible, .ql__more:focus-visible { border-radius: 999px; outline: 2px solid #fff; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ql__panel, .ql__back { transition-duration: .01s; }
+}

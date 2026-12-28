@@ -33,10 +33,6 @@ export function galleryImages(creator) {
   return [creator?.profile_image || FALLBACK_IMAGE];
 }
 
-export function ratingLabel(creator) {
-  return creator?.review_count ? `★ ${Number(creator.avg_rating || 0).toFixed(1)}` : 'New';
-}
-
 export function taglineOf(creator) {
   const tagline = String(creator?.profile_tagline || '').trim();
   if (tagline) return tagline;
