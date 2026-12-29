@@ -1,9 +1,25 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { inkFromPoints, inkPiece, readyPen } from '@/lib/ink';
+
+/** Draw one line, steadied and rounded so a shaky hand still leaves a clean curve. */
+function drawLine(ctx, points) {
+  let pen = points[0];
+  let middle = pen;
+  ctx.beginPath();
+  ctx.moveTo(pen.x, pen.y);
+  points.slice(1).forEach((p) => {
+    const next = { x: (pen.x + p.x) / 2, y: (pen.y + p.y) / 2 };
+    middle = { x: (pen.x + next.x) / 2, y: (pen.y + next.y) / 2 };
+    ctx.quadraticCurveTo(pen.x, pen.y, middle.x, middle.y);
+    pen = next;
+  });
+  const tip = points[points.length - 1];
+  ctx.quadraticCurveTo(pen.x, pen.y, tip.x, tip.y);
+  ctx.stroke();
+}
 
 /** A clear sheet over the footer photo to sign with a mouse or a finger, in the
- *  same ink as Stelli's own signature. It is mounted only while signing is on;
- *  nothing drawn is saved or sent. */
+ *  same plain line as Stelli's own signature. It is mounted only while signing is
+ *  on; nothing drawn is saved or sent. */
 export default function AutographPad({ onSigned }) {
   const canvasRef = useRef(null);
   const lines = useRef([]); // points as fractions of the pad, so they survive a resize
@@ -17,13 +33,12 @@ export default function AutographPad({ onSigned }) {
     if (!ctx) return;
     const { width, height } = canvas;
     const ratio = width / canvas.clientWidth;
-    const halfWidth = Math.max(3.6, Math.min(7, canvas.clientWidth * 0.0055)) * ratio;
     ctx.clearRect(0, 0, width, height);
-    readyPen(ctx);
-    lines.current.forEach((line) => {
-      const ink = inkFromPoints(line.map(([x, y, t]) => ({ x: x * width, y: y * height, t })), halfWidth);
-      ink.forEach((p, i) => inkPiece(ctx, ink[Math.max(0, i - 1)], p, p.r));
-    });
+    ctx.strokeStyle = '#fff';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(5, Math.min(9, canvas.clientWidth * 0.007)) * ratio;
+    lines.current.forEach((line) => drawLine(ctx, line.map(([x, y]) => ({ x: x * width, y: y * height }))));
   }, []);
 
   /** Paint once per frame, however many points the pen sent. */
@@ -55,7 +70,6 @@ export default function AutographPad({ onSigned }) {
       current.current.line.push([
         (e.clientX - box.left) / box.width,
         (e.clientY - box.top) / box.height,
-        e.timeStamp,
       ]);
     });
     queuePaint();

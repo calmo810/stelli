@@ -1,161 +1,128 @@
 import React, { useEffect, useRef } from 'react';
-import { inkPiece, readyPen } from '@/lib/ink';
-import { SIGNATURE_STARS, WORDMARK_PATH, planSignature } from '@/lib/stelliSignature';
+import { PEN_STROKES, SIGNATURE_STARS, SIGNATURE_VIEW, paceStroke } from '@/lib/stelliSignature';
 
-const VIEW = { x: 21, y: -725, width: 2123, height: 980 };
-const PRESS = 85; // ms for the nib to press from a fine tip to its full width
-const FINE_TIP = 0.3; // how much of the width shows the instant the pen arrives
-const FIRST_PAUSE = 200;
+const FIRST_PAUSE = 250;
+const PEN_LIFT = 40;
+
+/** The nib's width `along` (0 to 1) a part of a stroke. */
+function nibAt(nib, along) {
+  const at = Math.min(1, Math.max(0, along)) * (nib.length - 1);
+  const i = Math.min(nib.length - 2, Math.floor(at));
+  return nib[i] + (nib[i + 1] - nib[i]) * (at - i);
+}
 
 /**
- * The Stelli wordmark, signed by hand the first time it scrolls into view, with
- * the stars landing last. The ink is laid along the pen's real path on a canvas
- * and trimmed to the lettering, so the finished signature is exactly the logo.
- * With reduced motion it is simply there.
+ * The Stelli logo, written on the first time it scrolls into view; then the stars
+ * fade in. The pen's line is clipped to the logo's own outline, so what is written
+ * is the finished logo and nothing changes when the pen stops. With reduced motion
+ * it is simply there.
  */
 export default function StelliSignature({ className = '' }) {
-  const boxRef = useRef(null);
-  const wordRef = useRef(null);
-  const canvasRef = useRef(null);
+  const svgRef = useRef(null);
+  const penRefs = useRef([]);
   const starRefs = useRef([]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    if (!('IntersectionObserver' in window) || !window.Path2D || !boxRef.current.animate) return undefined;
+    if (!('IntersectionObserver' in window) || !svgRef.current.animate) return undefined;
 
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    const wet = document.createElement('canvas');
-    const wetCtx = wet.getContext('2d');
-    if (!ctx || !wetCtx) return undefined;
-
-    const word = wordRef.current;
-    const stars = starRefs.current;
-    const lettering = new Path2D(WORDMARK_PATH);
-    const { strokes, duration } = planSignature();
     const animations = [];
-    let frame = 0;
-    let started = false;
+    let wait = FIRST_PAUSE;
 
-    const show = () => {
-      word.style.opacity = '';
-      stars.forEach((star) => { star.style.opacity = ''; });
-      canvas.width = 0;
-    };
+    // Everything is set up paused at its first frame, then played together.
+    penRefs.current.forEach((pens, s) => {
+      const lengths = pens.map((pen) => pen.getTotalLength());
+      const starts = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, length) => sum + length, 0));
+      const total = lengths.reduce((sum, length) => sum + length, 0);
+      const { duration, frames } = paceStroke(total, (at) => {
+        const i = starts.filter((start) => start <= at).length - 1;
+        return pens[i].getPointAtLength(at - starts[i]);
+      });
 
-    const landStars = () => {
-      stars.forEach((star, i) => {
-        star.style.opacity = '';
+      // Every part runs on the whole stroke's clock, so the pen passes from one
+      // part to the next without a hitch. The nib leads, as thick as the lettering
+      // is at that point. A wider pen follows under it to fill the corners, its
+      // front never ahead of the nib, so the ink only ever grows at the nib.
+      pens.forEach((pen, i) => {
+        const length = lengths[i];
+        const { nib, width } = PEN_STROKES[s][i];
+        const write = (lag, dash, look) => frames.map(({ at, time }) => {
+          const done = Math.min(length, at * total - starts[i] - Math.min(lag, (1 - at) * total));
+          return {
+            offset: time,
+            strokeDasharray: `${dash} ${length * 4}`,
+            strokeDashoffset: done <= 0 ? dash + length : dash - done,
+            ...look?.(done / length),
+          };
+        });
+        // The nib is only as long as it needs to be to cover the pen behind it.
+        // Drawn over the whole stroke, it would thicken the edges and then let go.
         animations.push(
-          star.animate(
-            [
-              { transform: 'scale(0) rotate(-35deg)', opacity: 0 },
-              { transform: 'scale(1) rotate(0deg)', opacity: 1 },
-            ],
-            { duration: 520, delay: i * 120, fill: 'backwards', easing: 'cubic-bezier(.2, 1.35, .4, 1)' },
+          pen.animate(
+            write(0, width, (along) => ({ strokeWidth: `${nibAt(nib, along)}px` })),
+            { duration, delay: wait, fill: 'both' },
           ),
+          pen.nextSibling.animate(write(width / 2, length + 1), { duration, delay: wait, fill: 'backwards' }),
         );
       });
-    };
-
-    const sign = () => {
-      started = true;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(canvas.clientWidth * ratio);
-      canvas.height = Math.round(canvas.clientHeight * ratio);
-      wet.width = canvas.width;
-      wet.height = canvas.height;
-      const scale = canvas.width / VIEW.width;
-      [ctx, wetCtx].forEach((c) => c.setTransform(scale, 0, 0, scale, -VIEW.x * scale, -VIEW.y * scale));
-      readyPen(wetCtx);
-
-      // Pieces only ever get wider as the nib presses down, so each frame adds to
-      // the last and only the pieces still pressing need drawing again.
-      const firstWet = strokes.map(() => 1);
-      let clock = -FIRST_PAUSE;
-      let before = 0;
-
-      const draw = (now) => {
-        // A hidden tab or a slow frame pauses the pen instead of skipping ahead.
-        clock += before ? Math.min(now - before, 40) : 0;
-        before = now;
-
-        strokes.forEach((stroke, s) => {
-          for (let i = firstWet[s]; i < stroke.length && stroke[i].t <= clock; i += 1) {
-            const age = Math.min(1, (clock - stroke[i].t) / PRESS);
-            const press = FINE_TIP + (1 - FINE_TIP) * (1 - (1 - age) ** 2);
-            inkPiece(wetCtx, stroke[i - 1], stroke[i], stroke[i].r * press);
-            if (age === 1 && i === firstWet[s]) firstWet[s] += 1;
-          }
-        });
-
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(wet, 0, 0);
-        ctx.restore();
-        ctx.globalCompositeOperation = 'destination-in';
-        ctx.fill(lettering);
-        ctx.globalCompositeOperation = 'source-over';
-
-        if (clock < duration + PRESS) {
-          frame = requestAnimationFrame(draw);
-          return;
-        }
-        // The ink dries into the real lettering, crisp at any size.
-        word.style.opacity = '';
-        const dry = word.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 });
-        dry.onfinish = () => { canvas.width = 0; };
-        animations.push(dry);
-        landStars();
-      };
-      frame = requestAnimationFrame(draw);
-    };
-
-    word.style.opacity = 0;
-    stars.forEach((star) => { star.style.opacity = 0; });
+      wait += duration + PEN_LIFT;
+    });
+    starRefs.current.forEach((star, i) => {
+      animations.push(
+        star.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 700, delay: wait + i * 140, fill: 'backwards', easing: 'ease-out' },
+        ),
+      );
+    });
+    animations.forEach((animation) => animation.pause());
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting || started) return;
+        if (!entry.isIntersecting) return;
         observer.disconnect();
-        sign();
+        animations.forEach((animation) => animation.play());
       },
       { threshold: 0.6 },
     );
-    observer.observe(boxRef.current);
+    observer.observe(svgRef.current);
 
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
       animations.forEach((animation) => animation.cancel());
-      show();
     };
   }, []);
 
   return (
-    <div ref={boxRef} className={`relative ${className}`}>
-      <svg
-        viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
-        role="img"
-        aria-label="Stelli"
-        className="block w-full overflow-visible"
-      >
-        <path ref={wordRef} d={WORDMARK_PATH} fill="#fff" />
-        {SIGNATURE_STARS.map((star, i) => (
-          <image
-            key={star.size}
-            ref={(el) => { starRefs.current[i] = el; }}
-            href={`/stars/hd/chrome-star-${star.size}.webp`}
-            x={star.x}
-            y={star.y}
-            width={star.width}
-            height={star.width}
-            className="st-signature__star"
-          />
-        ))}
-      </svg>
-      <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
-    </div>
+    <svg ref={svgRef} viewBox={SIGNATURE_VIEW} role="img" aria-label="Stelli" className={className}>
+      <defs>
+        {PEN_STROKES.map((parts, s) => parts.map((part, i) => (
+          <clipPath key={part.line} id={`stelli-stroke-${s}-${i}`}>
+            <path d={part.shape} clipRule="evenodd" />
+          </clipPath>
+        )))}
+      </defs>
+      <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
+        {PEN_STROKES.map((parts, s) => parts.map((part, i) => (
+          <g key={part.line} clipPath={`url(#stelli-stroke-${s}-${i})`}>
+            <path ref={(el) => { (penRefs.current[s] ||= [])[i] = el; }} d={part.line} strokeWidth="0" />
+            <path d={part.line} strokeWidth={part.width} />
+          </g>
+        )))}
+      </g>
+      {SIGNATURE_STARS.map((star, i) => (
+        <image
+          key={star.size}
+          ref={(el) => { starRefs.current[i] = el; }}
+          href={`/stars/hd/chrome-star-${star.size}.webp`}
+          x={star.x}
+          y={star.y}
+          width={star.width}
+          height={star.width}
+          // One layer before, during and after the fade, so it can't flicker as it ends.
+          style={{ willChange: 'opacity' }}
+        />
+      ))}
+    </svg>
   );
 }

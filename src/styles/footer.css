@@ -32,7 +32,6 @@
   overflow: visible;
   pointer-events: none;
 }
-.st-signature__star { transform-box: fill-box; transform-origin: center; }
 .st-autograph__pad {
   position: absolute;
   inset: 0;
