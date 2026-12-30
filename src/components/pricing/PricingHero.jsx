@@ -6,7 +6,7 @@ import PillLink from '@/components/forCreators/PillLink';
 
 const PROMISES = ['Free to request a quote', 'Pay only when you accept', 'Payment held until delivery'];
 
-const scrollToPay = () => document.getElementById('pr-pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+const scrollToPackages = () => document.getElementById('pr-tiers')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 /** "Shoots start at $70": the low end of the Quick shoot range, all in. */
 export default function PricingHero({ start }) {
@@ -27,7 +27,7 @@ export default function PricingHero({ start }) {
           </p>
           <div className="fc-hero__ctas">
             <PillLink to="/creators" size="lg" arrow>Browse creators</PillLink>
-            <button type="button" className="fc-pill fc-pill--ghost fc-pill--lg" onClick={scrollToPay}>See what you'll pay</button>
+            <button type="button" className="fc-pill fc-pill--ghost fc-pill--lg" onClick={scrollToPackages}>See packages</button>
           </div>
           <ul className="fc-hero__meta">
             {PROMISES.map((line) => (
