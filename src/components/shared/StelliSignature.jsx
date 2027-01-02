@@ -24,13 +24,17 @@ export default function StelliSignature({ className = '' }) {
     if (!('IntersectionObserver' in window) || !window.Path2D || !boxRef.current.animate) return undefined;
 
     const canvas = canvasRef.current;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     const wet = document.createElement('canvas');
     const wetCtx = wet.getContext('2d');
     if (!ctx || !wetCtx) return undefined;
 
     const word = wordRef.current;
-    const stars = starRefs.current;
+    // Refs are detached (set to null) before this effect's cleanup runs, so only
+    // keep the stars that are still on the page.
+    const stars = starRefs.current.filter(Boolean);
+    if (!word) return undefined;
     const lettering = new Path2D(WORDMARK_PATH);
     const { strokes, duration } = planSignature();
     const animations = [];
@@ -38,13 +42,14 @@ export default function StelliSignature({ className = '' }) {
     let started = false;
 
     const show = () => {
-      word.style.opacity = '';
-      stars.forEach((star) => { star.style.opacity = ''; });
-      canvas.width = 0;
+      if (word) word.style.opacity = '';
+      stars.forEach((star) => { if (star) star.style.opacity = ''; });
+      if (canvas) canvas.width = 0;
     };
 
     const landStars = () => {
       stars.forEach((star, i) => {
+        if (!star) return;
         star.style.opacity = '';
         animations.push(
           star.animate(
